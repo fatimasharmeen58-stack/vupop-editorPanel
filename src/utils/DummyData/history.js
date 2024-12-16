@@ -1,0 +1,16 @@
+export const historyItems = [
+  "Uk",
+  "United States",
+  "Canada",
+  "Australia",
+  "India",
+  "China",
+  "Japan",
+  "South Korea",
+  "North Korea",
+  "Russia",
+  "Germany",
+  "France",
+  "Italy",
+  "Spain",
+];

@@ -1,0 +1,123 @@
+@import url("https://fonts.googleapis.com/css2?family=League+Spartan:wght@100..900&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Norwester";
+  src: url("./fonts/norwester.otf") format("opentype");
+}
+
+.clip-path {
+  clip-path: polygon(0 0, 100% 14%, 100% 85%, 0% 100%);
+}
+
+body {
+  font-family: "Norwester", sans-serif;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+@layer base {
+  button {
+    @apply font-League_Spartan;
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 3px;
+  background-color: #f0f0f0; /* Background color of the scrollbar area */
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scroll {
+  overflow: hidden;
+}
+
+/* timeline-slider container */
+.timeline-slider {
+  @apply relative w-full h-8;
+}
+
+/* timeline-range (the actual slider) */
+.timeline-range {
+  @apply w-full h-full appearance-none bg-gray-200 rounded-full outline-none;
+}
+
+/* timeline-mark (individual tick mark) */
+.timeline-mark {
+  @apply w-8 h-2 bg-gray-400 rounded-full flex items-center justify-center text-xs font-medium;
+}
+
+/* timeline-mark-active */
+.timeline-mark-active {
+  @apply bg-blue-500;
+}
+
+.timeline-range::-webkit-slider-thumb {
+  @apply appearance-none w-4 h-4 bg-blue-500 rounded-full cursor-pointer;
+}
+
+/* timeline-marks (container for tick marks) */
+.timeline-marks {
+  @apply absolute top-0 left-0 w-full h-full flex items-center justify-between px-2;
+}
+
+.custom-date input[type="time"]::-webkit-calendar-picker-indicator,
+.custom-date input[type="date"]::-webkit-calendar-picker-indicator {
+  display: block;
+  -webkit-appearance: block;
+}
+
+.custom-date input[type="time"]::-webkit-inner-spin-button,
+.custom-date input[type="date"]::-webkit-inner-spin-button {
+  display: block;
+  -webkit-appearance: block;
+}
+
+.custom-date input[type="time"]::-webkit-clear-button,
+.custom-date input[type="date"]::-webkit-clear-button {
+  display: block;
+  -webkit-appearance: block;
+}
+
+/* custom dashed border */
+.custom-dashed-border {
+  overflow: hidden;
+  position: relative;
+  padding: 10px;
+  margin-bottom: 20px;
+}
+
+.custom-dashed-border:before {
+  content: "";
+  position: absolute;
+  border: 10px dashed #fff528;
+  top: -8px;
+  bottom: -8px;
+  left: -8px;
+  right: -8px;
+}
+
+@keyframes zoomEffect {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.25);
+  }
+}

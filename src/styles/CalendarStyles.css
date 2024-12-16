@@ -1,0 +1,97 @@
+/* Text color for week days */
+.custom-calendar .rmdp-week-day {
+  color: #fff;
+}
+
+/* Text color for days */
+.custom-calendar .rmdp-day {
+  color: #fff;
+}
+
+.custom-calendar .rmdp-arrow-container:hover {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.custom-calendar .rmdp-left::after {
+  content: "\003C";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  font-weight: bold;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1b1b1c;
+  color: #fff528;
+}
+
+.custom-calendar .rmdp-right::after {
+  content: "\003E";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  font-weight: bold;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1b1b1c;
+  color: #fff528;
+}
+
+.custom-calendar .rmdp-header-values {
+  color: #fff528;
+}
+
+/* Hover effect for days */
+.custom-calendar .rmdp-day .sd:hover,
+.custom-calendar .rmdp-range.start,
+.custom-calendar .rmdp-range.end {
+  background-color: #fff528;
+  color: #000;
+}
+
+.custom-calendar .rmdp-range {
+  background-color: #313132;
+  color: #fff;
+  box-shadow: none;
+}
+
+.custom-calendar .rmdp-range-hover {
+  background-color: #313132;
+  color: #fff;
+}
+
+.custom-calendar .rmdp-month-picker,
+.custom-calendar .rmdp-year-picker {
+  background-color: #1b1b1c;
+  color: #fff;
+}
+
+.custom-calendar .rmdp-month-picker .rmdp-day.rmdp-selected span,
+.custom-calendar .rmdp-month-picker .rmdp-day span:hover,
+.custom-calendar .rmdp-year-picker .rmdp-day.rmdp-selected span,
+.custom-calendar .rmdp-year-picker .rmdp-day span:hover {
+  background-color: #fff528;
+  color: #000;
+}
+
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+  -webkit-appearance: none;
+}
+
+input[type="time"]::-webkit-inner-spin-button,
+input[type="date"]::-webkit-inner-spin-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
+input[type="time"]::-webkit-clear-button,
+input[type="date"]::-webkit-clear-button {
+  display: none;
+  -webkit-appearance: none;
+}

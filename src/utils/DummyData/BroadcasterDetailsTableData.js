@@ -1,0 +1,42 @@
+export const BroadcasterDetailsTableData = [
+  {
+    id: 1,
+    name: "[Editor Name/Email]",
+    clipReference: "[Clip ref]",
+    date: "12-06-2005",
+    exportDuration: "10s",
+    amount: 24500,
+  },
+  {
+    id: 2,
+    name: "[Editor Name/Email]",
+    clipReference: "[Clip ref]",
+    date: "2021-12-12",
+    exportDuration: "10s",
+    amount: 24500,
+  },
+  {
+    id: 3,
+    name: "[Editor Name/Email]",
+    clipReference: "[Clip ref]",
+    date: "2021-12-12",
+    exportDuration: "10s",
+    amount: 24500,
+  },
+  {
+    id: 4,
+    name: "[Editor Name/Email]",
+    clipReference: "[Clip ref]",
+    date: "2021-12-12",
+    exportDuration: "10s",
+    amount: 24500,
+  },
+  {
+    id: 5,
+    name: "[Editor Name/Email]",
+    clipReference: "[Clip ref]",
+    date: "2021-12-12",
+    exportDuration: "10s",
+    amount: 24500,
+  },
+];

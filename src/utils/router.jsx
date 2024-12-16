@@ -1,0 +1,61 @@
+import { createBrowserRouter } from "react-router-dom";
+import MainLayout from "../layouts/MainLayout";
+import EditorLayout from "../layouts/EditorLayout";
+import Home from "../Pages/EditorPanel/Home";
+import Gallery from "../Pages/EditorPanel/Gallery";
+import ExportVideo from "../Pages/EditorPanel/ExportVideo";
+import Navbar from "../layouts/EditorLayout/components/Navbar";
+import MyContentLibrary from "../Pages/EditorPanel/MyContent/MyContent";
+import ExportBulkVideos from "../Pages/EditorPanel/ExportBulkVideos";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <MainLayout />,
+    children: [
+      {
+        path: "/editor/:id",
+        element: <EditorLayout />,
+        children: [
+          {
+            path: "",
+            element: <Home />,
+          },
+          {
+            path: "myContentLibrary",
+            element: <MyContentLibrary />,
+          },
+        ],
+      },
+      {
+        path: "/editor/:id/gallery/:galleryId",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <Gallery />
+          </div>
+        ),
+      },
+      {
+        path: "/editor/:id/gallery/:galleryId/exportVideo",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <ExportVideo />
+          </div>
+        ),
+      },
+      {
+        path: "/editor/:id/exportBulkVideos",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <ExportBulkVideos />
+          </div>
+        ),
+      },
+    ],
+  },
+]);
+
+export default router;

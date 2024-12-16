@@ -1,0 +1,537 @@
+/* eslint-disable react/prop-types */
+import { useEffect, useState } from "react";
+import {
+  exportCodecs,
+  exportTypes,
+  scanType,
+} from "../../../../utils/jsonData";
+import copy from "copy-text-to-clipboard";
+import { useParams } from "react-router-dom";
+import Tooltip from "../../components/Tooltip";
+import axios from "../../../../axios";
+import { TiMediaPause } from "react-icons/ti";
+import { set } from "date-fns";
+import { saveAs } from "file-saver";
+import { useEditors } from "../../../../Context/EditorContext";
+import toast from "react-hot-toast";
+import { linkClasses } from "@mui/material";
+
+const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
+  const [id] = useState(localStorage.getItem("editorId"));
+  const [selectedFormat, setSelectedFormat] = useState(exportTypes[0]);
+  const [selectedCode, setSelectedCode] = useState(exportCodecs[0]);
+  const [selectedScanType, setSelectedScanType] = useState(scanType[0]);
+  const [progress, setProgress] = useState(0);
+  //   const [link, setLink] = useState(videoUrl);
+  const [copied, setCopied] = useState(false);
+  const [type, setType] = useState("PAL50HZ");
+  const [files, setFiles] = useState();
+  const [video, setVideo] = useState(null);
+  const [link, setLink] = useState("");
+  const { managerName, tier } = useEditors();
+  const [loading, setLoading] = useState(false);
+  const [disableExportButton, setDisableExportButton] = useState(false);
+  const disabledCodecsForMXF = ["HeVC", "AV1"];
+  const [exportedTypes, setExportedTypes] = useState([]);
+
+  // console.log(managerName);\
+  useEffect(() => {
+    tier === "Social Tier"
+      ? setExportedTypes(["Mp4"])
+      : setExportedTypes(exportTypes);
+  }, [tier]);
+
+  useEffect(() => {
+    const newFiles = keys.map((key, index) => ({
+      file: key,
+      start: intervall[index].start,
+      end: intervall[index].end,
+    }));
+    setFiles(newFiles);
+  }, [keys, intervall]);
+
+  // console.log(intervall);
+  console.log(keys);
+  // console.log(files);
+  // console.log(itemIds);
+
+  const generateLink = () => {
+    setLink(video);
+  };
+  const handleCopy = () => {
+    copy(link);
+    setCopied(true);
+  };
+  // console.log(keys);
+
+  // const { galleryId } = useParams();
+
+  useEffect(() => {
+    const getVideoData = async () => {
+      await axios
+        .get(`/exportSettings/getDefault/`, {
+          params: {
+            editor: id,
+          },
+        })
+        .then((res) => {
+          setType(res?.data?.data?.exportSettings?.format);
+          setSelectedFormat(res?.data?.data?.exportSettings?.type);
+          setSelectedCode(res?.data?.data?.exportSettings?.codec);
+          setSelectedScanType(res?.data?.data?.exportSettings?.scanType);
+        })
+        .catch((err) => {
+          console.log("err is", err);
+          // toast.error(err?.response?.data?.error);
+        });
+    };
+    if (item && item._id) {
+      getVideoData();
+    }
+  }, [item]);
+
+  const selectCodec = async (link) => {
+    setLoading(true);
+    setDisableExportButton(true);
+    let codec,
+      format = "";
+
+    // checking codec
+    if (selectedCode == "H.264") {
+      codec = "h_264";
+    } else if (selectedCode == "HeVC") {
+      codec = "h_265";
+    } else if (selectedCode == "AV1") {
+      codec = "AV1";
+    }
+
+    if (selectedFormat == "Mp4") {
+      format = "mp4";
+    } else if (selectedFormat == "MXF") {
+      format = "mxf";
+    } else if (selectedFormat == "ProRes") {
+      format = "mov";
+      codec = "prores";
+    } else if (selectedFormat == "Avd Dnx") {
+      format = "mov";
+      codec = "dnxhd";
+    }
+
+    if (codec != "") {
+      await transcoding(codec, format);
+    }
+  };
+
+  const transcoding = async (codec, format) => {
+    console.log("codec", codec, "format", format);
+    setVideo("");
+    setLink("");
+    setProgress(1);
+    // let start = intervall.start;
+    // let durationn = intervall.end.toFixed(1);
+    // let end = durationn - start;
+    let interval = 3000;
+
+    const intervalId = setInterval(() => {
+      setProgress((prevProgress) => {
+        if (prevProgress < 75) {
+          return prevProgress + 1;
+        } else {
+          clearInterval(intervalId);
+          return prevProgress;
+        }
+      });
+    }, interval); // 3 seconds interval
+
+    await axios
+      .put(`/clip/bulkTranscoding`, {
+        files,
+        codec,
+        scanType: selectedScanType,
+        format,
+        editor: id,
+        posts: itemIds,
+      })
+      .then((res) => {
+        // setProgress(75);
+        // downloadFile(res?.data?.data)
+        console.log("data...", res.data.data);
+        // exportVideo(res?.data?.data, end, format);
+        downloadFile(res?.data?.data, format);
+        setVideo(res?.data?.data);
+      })
+      .catch((err) => {
+        console.log("transcoding err is", err);
+        setLoader(false);
+        setProgress(0);
+        setLoading(false);
+        setDisableExportButton(false);
+        clearInterval(intervalId);
+
+        toast.error("Error occured while transcoding video");
+        toast.error(err?.response?.data?.error);
+      });
+  };
+
+  const exportVideo = async (link, end, format) => {
+    console.log("export video codec", "format", format);
+    const intervalId = setInterval(() => {
+      setProgress((prevProgress) => {
+        if (prevProgress < 85) {
+          return prevProgress + 1;
+        } else {
+          clearInterval(intervalId);
+          return prevProgress;
+        }
+      });
+    }, 3000); // 3 seconds interval
+    await axios
+      .post(`/export/`, {
+        exportedFile: link,
+        post: item._id,
+        exportedBy: id,
+        duration: end,
+      })
+      .then((res) => {
+        // setProgress(100);
+        downloadFile(link, format);
+      })
+      .catch((err) => {
+        console.log("err is", err);
+        setProgress(0);
+        clearInterval(intervalId);
+        // setLoader(false)
+        //   setError(err.response.data.data.error);
+
+        toast.error("error occured while exporting");
+      });
+  };
+
+  // Function to check if the file exists using a HEAD request
+  const checkFileExists = async (link) => {
+    try {
+      console.log("Link in fetch file is:", link);
+      const response = await fetch(link, { method: "GET" });
+      console.log("Response in file exists:", {
+        status: response.status,
+        statusText: response.statusText,
+      });
+      return response.status === 200;
+    } catch (error) {
+      console.error("Error checking file existence:", error);
+      return false; // Return false if there is any error
+    }
+  };
+
+  const getPreSignedVideo = async (item) => {
+    // console.log("presigned item is", item);
+    const data = {
+      key: item,
+    };
+
+    try {
+      // console.log("in use", item?.video);
+
+      const response = await axios.put("/post/presignedUrl", data);
+      console.log("response is", response.data);
+      return response?.data?.url;
+      // console.log(response);
+      // downloadFile(response?.data?.url, format);
+      // setPreSignedVideo(response?.data?.url);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const downloadFile = async (keys, format, maxRetries = 150) => {
+    if (!Array.isArray(keys) || keys.length === 0) {
+      toast.error("No files to download.");
+      return;
+    }
+
+    const datee = new Date();
+    const day = String(datee.getDate()).padStart(2, "0");
+    const month = String(datee.getMonth() + 1).padStart(2, "0");
+    const year = datee.getFullYear();
+    const hours = String(datee.getHours()).padStart(2, "0");
+    const minutes = String(datee.getMinutes()).padStart(2, "0");
+
+    // Set up progress animation
+    const intervalIdd = setInterval(() => {
+      setProgress((prevProgress) => {
+        if (prevProgress < 100) {
+          return prevProgress + 1;
+        } else {
+          clearInterval(intervalIdd);
+          return prevProgress;
+        }
+      });
+    }, 6000);
+
+    // Download each file in parallel
+    await Promise.all(
+      keys.map(async (key, index) => {
+        let attempt = 0;
+        const fileName = `${day}${month}${year}${hours}${minutes}${managerName}_${
+          index + 1
+        }`;
+
+        // Get presigned URL for the current file
+        const presignedUrl = await getPreSignedVideo(key);
+        if (!presignedUrl) {
+          toast.error(`Failed to get presigned URL for file ${index + 1}`);
+          return;
+        }
+
+        // Check file existence and download
+        const intervalId = setInterval(async () => {
+          attempt += 1;
+          if (attempt > maxRetries) {
+            clearInterval(intervalIdd);
+            clearInterval(intervalId);
+            toast.error(
+              `File ${
+                index + 1
+              } not available after multiple attempts. Please try again later.`
+            );
+            setProgress(0);
+            return;
+          }
+
+          const fileExists = await checkFileExists(presignedUrl);
+
+          if (fileExists) {
+            clearInterval(intervalId);
+
+            // Proceed with file download
+            if (format === "mov" || format === "mp4") {
+              // For 'mov' and 'mp4' formats, fetch data and create blob
+              const response = await fetch(presignedUrl);
+              const blob = await response.blob(); // Create blob from fetched data
+              const downloadLink = document.createElement("a");
+              downloadLink.href = URL.createObjectURL(blob);
+              downloadLink.download = `${fileName}.${format}`;
+              document.body.appendChild(downloadLink);
+              downloadLink.click();
+              downloadLink.remove();
+            } else {
+              console.log("in else for other formats");
+              const response = await fetch(presignedUrl);
+              const blob = await response.blob();
+              await saveAs(blob, `${fileName}.${format}`);
+            }
+
+            toast.success(`File ${index + 1} downloaded successfully`);
+            setProgress(100);
+            setLoading(false);
+            setDisableExportButton(false);
+          }
+        }, 5000); // Check every 2 seconds
+      })
+    );
+
+    clearInterval(intervalIdd); // Stop progress animation once all downloads complete
+  };
+
+  return (
+    <div className="p-4 font-League_Spartan text-white">
+      <div className="flex flex-col items-center">
+        <p className="font-Norwester tracking-wider text-2xl text-center">
+          Export Settings
+        </p>
+      </div>
+      {/* <div className="mt-7 flex flex-row items-center gap-2">
+        <p>File Duration:</p>
+        <p className="text-primary text-4xl font-semibold">5 sec</p>
+      </div> */}
+
+      <div className="mt-5 grid grid-cols-2 gap-5">
+        <div className="font-League_Spartan space-y-1">
+          <p className="font-semibold">Format</p>
+          <div className="bg-[#313136] inline-flex flex-row p-1 rounded-md gap-1">
+            {/* {exportTypes.map((format, index) => ( */}
+            <div
+              // onClick={() => handleFormat(format)}
+              className={`${
+                // selectedFormat === format
+                // ?
+                "bg-primary text-[#313136]"
+                // : "text-primary"
+              } rounded-md px-4 p-1 cursor-pointer font-semibold`}
+            >
+              {type}
+            </div>
+            {/* ))} */}
+          </div>
+        </div>
+
+        <div className="font-League_Spartan space-y-1">
+          <p className="font-semibold">Type</p>
+          <div className="bg-[#313136] inline-flex flex-row p-1 rounded-md gap-1">
+            {exportTypes.map((format, index) => (
+              <div
+                key={index}
+                onClick={() => {
+                  setSelectedFormat(format);
+                  if (format == "MXF") {
+                    setSelectedCode(exportCodecs[0]);
+                  }
+                }}
+                className={`${
+                  selectedFormat === format
+                    ? "bg-primary text-[#313136]"
+                    : "text-primary"
+                } rounded-md px-4 p-1 cursor-pointer font-semibold`}
+              >
+                {format}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="font-League_Spartan space-y-1">
+          <p className="font-semibold">Codec</p>
+          <div className="bg-[#313136] inline-flex flex-row p-1 rounded-md gap-1">
+            {exportCodecs.map((code, index) => {
+              const isDisabled =
+                selectedFormat === "MXF" && disabledCodecsForMXF.includes(code);
+              return (
+                <div
+                  key={index}
+                  onClick={() => {
+                    if (!isDisabled) setSelectedCode(code);
+                  }}
+                  className={`${
+                    isDisabled
+                      ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                      : selectedCode === code
+                      ? "bg-primary text-[#313136]"
+                      : "text-primary"
+                  } rounded-md px-4 p-1 cursor-pointer font-semibold`}
+                  style={{ pointerEvents: isDisabled ? "none" : "auto" }}
+                >
+                  {code}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="font-League_Spartan space-y-1">
+          <p className="font-semibold">Scan Type</p>
+          <div className="bg-[#313136] inline-flex flex-row p-1 rounded-md gap-1">
+            {scanType.map((scan, index) => (
+              <div
+                key={index}
+                onClick={() => setSelectedScanType(scan)}
+                className={`${
+                  selectedScanType === scan
+                    ? "bg-primary text-[#313136]"
+                    : "text-primary"
+                } rounded-md px-4 p-1 cursor-pointer font-semibold`}
+              >
+                {scan}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Progressbar */}
+      <div className="flex flex-col items-end gap-1 mt-20">
+        <div className="w-full rounded-full h-1.5 bg-gray-800">
+          <div
+            className="bg-primary h-1.5 rounded-full"
+            style={{ width: `${progress}%` }}
+          ></div>
+        </div>
+        <div>
+          <p className="text-sm flex flex-row gap-2 items-center">
+            <p>{progress}%</p>
+            <p>completed</p>
+          </p>
+        </div>
+      </div>
+
+      <div className=" flex flex-row gap-3 mt-3">
+        {/* <button
+          color="primary"
+          className="bg-primary font-bold rounded-md text-sm px-4 py-1.5 capitalize text-backgroundColor cursor-pointer"
+          //   onClick={handleGenerateLink}
+          onClick={() => {
+            if (video) {
+              generateLink(video);
+            } else {
+              toast.error("please export the video to generate link");
+            }
+          }}
+        >
+          Generate Link
+        </button> */}
+        {/* <button
+          color="primary"
+          className="bg-primary font-bold rounded-md text-sm px-4 py-1.5 capitalize text-backgroundColor cursor-pointer"
+          onClick={() => {
+            if (video) {
+              downloadFile(video);
+            } else {
+              toast.error("please export the video to save");
+            }
+          }}
+          // onClick={sendExportNotification}
+        >
+          Save
+        </button> */}
+        <button
+          color="primary"
+          className="bg-primary flex-1 font-bold rounded-md text-sm px-4 py-1.5 capitalize text-backgroundColor cursor-pointer"
+          onClick={() => selectCodec()}
+          disabled={disableExportButton}
+        >
+          {loading ? (
+            <div className="flex justify-center items-center">
+              <svg
+                className="w-5 h-5 animate-spin"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 6v6l4 2m-8 2v-6l-4-2m6 6l6-6m0 0L6 6"
+                />
+              </svg>
+            </div>
+          ) : (
+            "Export"
+          )}
+        </button>
+      </div>
+
+      {/* {generatedLink && ( */}
+      {/* <div className="flex flex-row gap-3 mt-3">
+        <input
+          type="text"
+          value={link}
+          disabled
+          className="flex-1 outline-none rounded-md bg-transparent border-primary border-2 px-3 text-white text-sm"
+        />
+        <Tooltip content={`${copied ? "copied" : "copy to clipboard"}`}>
+          <button
+            type="button"
+            onClick={handleCopy}
+            onMouseLeave={() => setCopied(false)}
+            className="bg-primary font-bold rounded-md text-sm px-4 py-1.5 capitalize text-backgroundColor cursor-pointer"
+          >
+            Copy
+          </button>
+        </Tooltip>
+      </div> */}
+      {/* )} */}
+    </div>
+  );
+};
+
+export default ExportSettings;
