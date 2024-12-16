@@ -6,16 +6,11 @@ import {
   scanType,
 } from "../../../../utils/jsonData";
 import copy from "copy-text-to-clipboard";
-
-import { useParams } from "react-router-dom";
 import Tooltip from "../../components/Tooltip";
 import axios from "../../../../axios";
-import { TiMediaPause } from "react-icons/ti";
-import { set } from "date-fns";
 import { saveAs } from "file-saver";
 import { useEditors } from "../../../../Context/EditorContext";
 import toast from "react-hot-toast";
-import { linkClasses } from "@mui/material";
 
 const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   const [id] = useState(localStorage.getItem("editorId"));
@@ -181,7 +176,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
 
       const response = await axios.put("/post/presignedUrl", data);
       console.log("response is", response.data);
-      return response?.data?.url;
+      return response?.data?.data;
       // console.log(response);
       // downloadFile(response?.data?.url, format);
       // setPreSignedVideo(response?.data?.url);

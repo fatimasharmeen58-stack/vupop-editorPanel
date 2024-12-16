@@ -234,7 +234,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
 
       const response = await axios.put("/post/presignedUrl", data);
       console.log("response is", response.data);
-      return response?.data?.url;
+      return response?.data?.data;
       // console.log(response);
       // downloadFile(response?.data?.url, format);
       // setPreSignedVideo(response?.data?.url);

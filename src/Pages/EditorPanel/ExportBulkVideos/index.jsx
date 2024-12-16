@@ -47,17 +47,17 @@ const ExportBulkVideos = () => {
 
           setPreSignedVideos((prev) => {
             const newVideos = [...prev];
-            newVideos[index] = response.data.url;
+            newVideos[index] = response.data.data;
             return newVideos;
           });
           setPreSignedPortraitVideos((prev) => {
             const newPortraits = [...prev];
-            newPortraits[index] = resp.data.url;
+            newPortraits[index] = resp.data.data;
             return newPortraits;
           });
           setPreSignedLandscapeVideos((prev) => {
             const newLandscapes = [...prev];
-            newLandscapes[index] = res.data.url;
+            newLandscapes[index] = res.data.data;
             return newLandscapes;
           });
         } catch (err) {
