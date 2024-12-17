@@ -147,15 +147,11 @@ const Stackposts = ({
               posts[0].isExported ? "border-sharpGreen" : "border-primary"
             } border-4 rounded-lg z-20`}
           >
-            {Array(thumbnailsToShow)
-              .fill(posts[0].thumbnail)
-              .map((thumbnail, i) => (
+            {Object.keys(posts[0])
+              .filter((key) => key.startsWith("thumbnail"))
+              .slice(0, thumbnailsToShow)
+              .map((key, i) => (
                 <div key={i} className="w-36 h-48 relative">
-                  {/* {zoomLevel > 1.75 && (
-                    <div className="absolute top-0 left-0 w-full text-center bg-primary text-black py-1">
-                      {generateRandomTime()}
-                    </div>
-                  )} */}
                   {!isLoaded && (
                     <div className="absolute inset-0 bg-black flex items-center justify-center"></div>
                   )}
@@ -163,7 +159,7 @@ const Stackposts = ({
                     className={`w-full h-full object-cover transition-opacity duration-300 ${
                       isLoaded ? "opacity-100" : "opacity-0"
                     }`}
-                    src={thumbnail}
+                    src={posts[0][key]}
                     alt="video"
                     onLoad={() => setIsLoaded(true)}
                     style={{ border: "none" }}
@@ -171,6 +167,7 @@ const Stackposts = ({
                 </div>
               ))}
           </div>
+
           {bulkDownloadMode && (
             <div className="absolute top-2 left-2 z-50">
               <input
