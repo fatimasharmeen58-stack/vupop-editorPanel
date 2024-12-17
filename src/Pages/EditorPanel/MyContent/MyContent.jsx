@@ -30,7 +30,7 @@ const Gallery = () => {
     <div className="relative w-full mt-24">
       {loading ? (
         <div className="flex justify-center items-center w-full h-full">
-          <p>Loading...</p>
+          <p className="text-white">Loading...</p>
         </div>
       ) : (
         <header className="px-4 w-full">
