@@ -21,11 +21,16 @@ const router = createBrowserRouter([
             path: "",
             element: <Home />,
           },
-          {
-            path: "myContentLibrary",
-            element: <MyContentLibrary />,
-          },
         ],
+      },
+      {
+        path: "/editor/:id/myContentLibrary",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <MyContentLibrary />
+          </div>
+        ),
       },
       {
         path: "/editor/:id/gallery/:galleryId",
