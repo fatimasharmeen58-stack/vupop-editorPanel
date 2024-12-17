@@ -24,7 +24,7 @@ function Home() {
     setTier,
   } = useEditors();
   const editorId = localStorage.getItem("editorId");
-  const [videos, setVideos] = useState([]);
+  const [videos, setVideos] = useState(null);
   const [zoomLevel, setZoomLevel] = useState(1.75);
   const [loading, setLoading] = useState(false);
   const [bulkDownloadMode, setBulkDownloadMode] = useState(false);
@@ -287,6 +287,8 @@ function Home() {
     setShowDownloads(false);
   };
 
+  console.log(videos);
+
   //overflow-y-auto scrollbar-hide
   return (
     <div className="relative w-full">
@@ -350,18 +352,24 @@ function Home() {
       ) : (
         <div className="w-full">
           <header className="px-4 w-full md:pt-10">
-            <Scroller
-              zoomLevel={zoomLevel}
-              items={videos}
-              loading={loading}
-              bulkDownloadMode={bulkDownloadMode}
-              handleVideoSelection={handleVideoSelection}
-              selectedVideos={selectedVideos}
-              pages={pages}
-              setPages={setPages}
-              totalPages={totalPages}
-              observerRef={observerRef}
-            />
+            {videos?.length === 0 && !loading ? (
+              <p className="text-red-600 text-center font-bold">
+                No Posts Found
+              </p>
+            ) : (
+              <Scroller
+                zoomLevel={zoomLevel}
+                items={videos}
+                loading={loading}
+                bulkDownloadMode={bulkDownloadMode}
+                handleVideoSelection={handleVideoSelection}
+                selectedVideos={selectedVideos}
+                pages={pages}
+                setPages={setPages}
+                totalPages={totalPages}
+                observerRef={observerRef}
+              />
+            )}
           </header>
           {selectedVideos.length >= 0 && showDownloads && (
             <div className="fixed bottom-0 left-0 w-full py-4 flex justify-center z-40">

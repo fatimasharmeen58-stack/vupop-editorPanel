@@ -27,7 +27,7 @@ const Gallery = () => {
   }, [id]);
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full mt-24">
       {loading ? (
         <div className="flex justify-center items-center w-full h-full">
           <p>Loading...</p>

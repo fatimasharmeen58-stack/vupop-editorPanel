@@ -48,7 +48,10 @@ const Scroller = ({ items, loading }) => {
           />
         </div>
       )}
-      <div className="flex overflow-x-auto scrollbar-hide" ref={containerRef}>
+      <div
+        className="flex overflow-x-auto scrollbar-hide p-4"
+        ref={containerRef}
+      >
         {items?.map((item, index) => (
           <div key={index} className="flex-shrink-0 w-60">
             <div>
@@ -64,8 +67,8 @@ const Scroller = ({ items, loading }) => {
             </div>
             <div className="bg-primary my-4 py-5 relative flex flex-row z-10">
               <div className="bg-backgroundColor text-sm flex flex-row gap-3 items-center justify-center py-1 px-2 z-20">
-                <div>{item.date}</div>
-                <div>{item.time}</div>
+                <div className="text-white">{item.date}</div>
+                <div className="text-white">{item.time}</div>
               </div>
               <div className="border-2 border-backgroundColor w-full absolute top-2/4 z-0"></div>
             </div>

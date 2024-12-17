@@ -7,6 +7,7 @@ import ExportVideo from "../Pages/EditorPanel/ExportVideo";
 import Navbar from "../layouts/EditorLayout/components/Navbar";
 import MyContentLibrary from "../Pages/EditorPanel/MyContent/MyContent";
 import ExportBulkVideos from "../Pages/EditorPanel/ExportBulkVideos";
+import ExportVideoGallery from "../Pages/EditorPanel/MyContent/Gallery";
 
 const router = createBrowserRouter([
   {
@@ -21,11 +22,25 @@ const router = createBrowserRouter([
             path: "",
             element: <Home />,
           },
-          {
-            path: "myContentLibrary",
-            element: <MyContentLibrary />,
-          },
         ],
+      },
+      {
+        path: "/editor/:id/myContentLibrary",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <MyContentLibrary />
+          </div>
+        ),
+      },
+      {
+        path: "/editor/:id/myContentLibrary/gallery/:galleryId",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <ExportVideoGallery />
+          </div>
+        ),
       },
       {
         path: "/editor/:id/gallery/:galleryId",
