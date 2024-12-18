@@ -248,6 +248,8 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
       toast.error("No files to download.");
       return;
     }
+    setLoading(true); // Set loading to true
+    setProgress(0);
 
     const datee = new Date();
     const day = String(datee.getDate()).padStart(2, "0");
@@ -256,17 +258,20 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
     const hours = String(datee.getHours()).padStart(2, "0");
     const minutes = String(datee.getMinutes()).padStart(2, "0");
 
+    const totalFiles = keys.length; // Total files to download
+    let downloadedFiles = 0;
+
     // Set up progress animation
     const intervalIdd = setInterval(() => {
       setProgress((prevProgress) => {
-        if (prevProgress < 100) {
+        if (prevProgress < 90) {
           return prevProgress + 1;
         } else {
           clearInterval(intervalIdd);
           return prevProgress;
         }
       });
-    }, 6000);
+    }, 6000 / 90);
 
     // Download each file in parallel
     await Promise.all(
@@ -284,53 +289,68 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
         }
 
         // Check file existence and download
-        const intervalId = setInterval(async () => {
-          attempt += 1;
-          if (attempt > maxRetries) {
-            clearInterval(intervalIdd);
-            clearInterval(intervalId);
-            toast.error(
-              `File ${
-                index + 1
-              } not available after multiple attempts. Please try again later.`
-            );
-            setProgress(0);
-            return;
-          }
-
-          const fileExists = await checkFileExists(presignedUrl);
-
-          if (fileExists) {
-            clearInterval(intervalId);
-
-            // Proceed with file download
-            if (format === "mov" || format === "mp4") {
-              // For 'mov' and 'mp4' formats, fetch data and create blob
-              const response = await fetch(presignedUrl);
-              const blob = await response.blob(); // Create blob from fetched data
-              const downloadLink = document.createElement("a");
-              downloadLink.href = URL.createObjectURL(blob);
-              downloadLink.download = `${fileName}.${format}`;
-              document.body.appendChild(downloadLink);
-              downloadLink.click();
-              downloadLink.remove();
-            } else {
-              console.log("in else for other formats");
-              const response = await fetch(presignedUrl);
-              const blob = await response.blob();
-              await saveAs(blob, `${fileName}.${format}`);
+        return new Promise((resolve) => {
+          const intervalId = setInterval(async () => {
+            attempt += 1;
+            if (attempt > maxRetries) {
+              clearInterval(intervalId);
+              toast.error(
+                `File ${
+                  index + 1
+                } not available after multiple attempts. Please try again later.`
+              );
+              resolve(); // Resolve the promise to avoid hanging
+              return;
             }
+            const fileExists = await checkFileExists(presignedUrl);
 
-            toast.success(`File ${index + 1} downloaded successfully`);
-            setProgress(100);
-            setLoading(false);
-            setDisableExportButton(false);
-          }
-        }, 5000); // Check every 2 seconds
+            if (fileExists) {
+              clearInterval(intervalId);
+
+              // Proceed with file download
+              if (format === "mov" || format === "mp4") {
+                // For 'mov' and 'mp4' formats, fetch data and create blob
+                const response = await fetch(presignedUrl);
+                const blob = await response.blob(); // Create blob from fetched data
+                const downloadLink = document.createElement("a");
+                downloadLink.href = URL.createObjectURL(blob);
+                downloadLink.download = `${fileName}.${format}`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                downloadLink.remove();
+                toast.success(`File ${index + 1} downloaded successfully`);
+                downloadedFiles++;
+                setProgress((downloadedFiles / totalFiles) * 100);
+
+                resolve();
+              } else {
+                console.log("in else for other formats");
+                const response = await fetch(presignedUrl);
+                const blob = await response.blob();
+                await saveAs(blob, `${fileName}.${format}`);
+                toast.success(`File ${index + 1} downloaded successfully`);
+                downloadedFiles++;
+                setProgress((downloadedFiles / totalFiles) * 100);
+                resolve();
+              }
+            }
+          }, 5000);
+        });
       })
     );
 
-    clearInterval(intervalIdd); // Stop progress animation once all downloads complete
+    clearInterval(intervalIdd); // Stop progress animation
+
+    if (downloadedFiles === totalFiles) {
+      setProgress(100);
+      toast.success("All files downloaded successfully!");
+    } else {
+      toast.warn("Some files could not be downloaded.");
+    }
+
+    setLoading(false); // Ensure loading is false
+    setDisableExportButton(false); // Enable export button
+    setProgress(0);
   };
 
   return (

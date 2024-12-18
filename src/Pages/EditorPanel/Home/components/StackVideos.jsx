@@ -167,9 +167,12 @@ const Stackposts = ({
                 </div>
               ))}
           </div>
-          {/* <div className="absolute bottom-2 left-2 z-50 flex items-center justify-center bg-secondary rounded-full w-10 h-10 text-white text-sm font-bold">
-            {posts[0]?.rating || "N/A"}
-          </div> */}
+          <div className="absolute bottom-2 left-2 z-50 flex items-center justify-center bg-secondary rounded-full w-8 h-8 text-white text-xs font-bold">
+            {`${Number(posts[0]?.flagged_percentage).toLocaleString("en-GB", {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}%` || "N/A"}
+          </div>
 
           {bulkDownloadMode && (
             <div className="absolute top-2 left-2 z-50">
