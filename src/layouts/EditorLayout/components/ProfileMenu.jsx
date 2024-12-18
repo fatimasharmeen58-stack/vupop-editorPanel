@@ -3,7 +3,7 @@ import SupportPopup from "../../../Pages/EditorPanel/components/SupportPopup";
 import { fastMemo } from "@mui/x-data-grid/internals";
 import { useNavigate } from "react-router-dom";
 
-const ProfileMenu = ({ managerLogo, id }) => {
+const ProfileMenu = ({ managerLogo, id, logo }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -45,10 +45,10 @@ const ProfileMenu = ({ managerLogo, id }) => {
         className="border border-primary rounded-md overflow-hidden cursor-pointer"
         onClick={toggleDropdown}
       >
-        {managerLogo ? (
+        {managerLogo || logo ? (
           <img
             className="w-8 h-8 object-cover"
-            src={managerLogo}
+            src={managerLogo || logo}
             alt="Editor"
           />
         ) : (

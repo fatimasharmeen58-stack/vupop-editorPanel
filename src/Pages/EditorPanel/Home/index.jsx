@@ -169,6 +169,10 @@ function Home() {
       }
       setManagerName(res?.data?.data?.managerDetails?.name);
       setManagerLogo(res?.data?.data?.managerDetails?.logo);
+      localStorage.setItem(
+        "managerLogo",
+        res?.data?.data?.managerDetails?.logo
+      );
       setTotalPages(res?.data?.data?.totalPages);
     } catch (err) {
       console.error("Error fetching videos:", err);

@@ -9,6 +9,7 @@ const Navbar = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const editorId = localStorage.getItem("editorId");
   const { id } = useParams();
+  const logo = localStorage.getItem("managerLogo");
   const { managerLogo } = useEditors();
 
   const openModal = () => {
@@ -191,7 +192,7 @@ const Navbar = () => {
                 </div>
               </div> */}
 
-              <ProfileMenu managerLogo={managerLogo} id={id} />
+              <ProfileMenu managerLogo={managerLogo} id={id} logo={logo} />
             </div>
           </div>
         </div>

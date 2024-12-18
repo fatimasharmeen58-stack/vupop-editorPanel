@@ -25,6 +25,7 @@ const EditorLayout = () => {
   const [iv, setIv] = useState("");
   const [tag, setTag] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loader, setLoader] = useState(false);
 
   useEffect(() => {
     const getKey = async () => {
@@ -44,7 +45,7 @@ const EditorLayout = () => {
           }
         })
         .catch((err) => {
-          console.log("Error fetching secret key:", err);
+          setLoader(true);
         })
         .finally(() => {
           setLoading(false);
@@ -112,13 +113,15 @@ const EditorLayout = () => {
         .then((res) => {
           if (res.data) {
             setIsValidUrl(true);
+            setLoader(false);
           } else {
             setIsValidUrl(false);
+            setLoader(true);
           }
         })
         .catch((err) => {
           setIsValidUrl(false);
-          console.log("err is", err);
+          setLoader(true);
           // setLoader(false)
           //   setError(err.response.data.data.error);
         })
@@ -137,37 +140,40 @@ const EditorLayout = () => {
         <div className=" min-h-screen p-4 py-60">
           <Loader />
         </div>
-      ) : isValidUrl ? (
-        <div className="min-h-screen">
-          <Navbar />
-          <MenuBar
-            area={area}
-            setArea={setArea}
-            setFaceCam={setFaceCam}
-            setMention={setMention}
-            setName={setUserName}
-            setTags={setTags}
-            setTimeRange={setTimeRange}
-            setProximity={setProximity}
-            setRating={setRating}
-          />
-
-          <div className="text-white pb-10 pt-7">
-            <Outlet
-              context={[
-                area,
-                username,
-                mention,
-                tags,
-                timeRange,
-                faceCam,
-                proximity,
-                rating,
-              ]}
-            />
-          </div>
-        </div>
       ) : (
+        isValidUrl && (
+          <div className="min-h-screen">
+            <Navbar />
+            <MenuBar
+              area={area}
+              setArea={setArea}
+              setFaceCam={setFaceCam}
+              setMention={setMention}
+              setName={setUserName}
+              setTags={setTags}
+              setTimeRange={setTimeRange}
+              setProximity={setProximity}
+              setRating={setRating}
+            />
+
+            <div className="text-white pb-10 pt-7">
+              <Outlet
+                context={[
+                  area,
+                  username,
+                  mention,
+                  tags,
+                  timeRange,
+                  faceCam,
+                  proximity,
+                  rating,
+                ]}
+              />
+            </div>
+          </div>
+        )
+      )}
+      {loader && (
         <div className="flex items-center justify-center min-h-screen bg-black">
           <p className="text-red-500 text-xl">Link is wrong or expired</p>
         </div>

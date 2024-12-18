@@ -167,6 +167,9 @@ const Stackposts = ({
                 </div>
               ))}
           </div>
+          {/* <div className="absolute bottom-2 left-2 z-50 flex items-center justify-center bg-secondary rounded-full w-10 h-10 text-white text-sm font-bold">
+            {posts[0]?.rating || "N/A"}
+          </div> */}
 
           {bulkDownloadMode && (
             <div className="absolute top-2 left-2 z-50">
