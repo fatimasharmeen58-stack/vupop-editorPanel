@@ -63,7 +63,7 @@ const Scroller = ({
         </div>
       )}
       <div
-        className="flex overflow-x-auto scrollbar-hide p-4"
+        className="flex overflow-x-auto scrollbar-hide p-4 w-full"
         ref={containerRef}
       >
         {items?.map((item, index) => (
@@ -73,7 +73,7 @@ const Scroller = ({
             data-id={index}
             ref={index === items.length - 1 ? observerRef : null}
           >
-            <div>
+            <div className="flex flex-grow w-full">
               {index % 2 === 0 ? (
                 <div>
                   <StackVideos
