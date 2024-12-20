@@ -14,7 +14,8 @@ import toast from "react-hot-toast";
 
 const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   const [id] = useState(localStorage.getItem("editorId"));
-  const { managerName, tier } = useEditors();
+  const { tier } = useEditors();
+  const managerName = localStorage.getItem("managerName");
   const [selectedCode, setSelectedCode] = useState(exportCodecs[0]);
   const [selectedScanType, setSelectedScanType] = useState(scanType[0]);
   const [progress, setProgress] = useState(0);
@@ -30,7 +31,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   const [disableExportButton, setDisableExportButton] = useState(false);
   const disabledCodecsForMXF = ["HeVC", "AV1"];
 
-  // console.log(itemId);
+  // console.log(managerName);
 
   useEffect(() => {
     tier === "Social Tier"
@@ -202,7 +203,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   };
 
   const downloadFile = async (link, format, maxRetries = 150) => {
-    console.log("link is.", link);
+    // console.log("link is.", link);
     if (!link) {
       toast.error("Link is not defined");
       return;
@@ -221,6 +222,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
         hour12: false,
       })
       .replace(":", ""); // Format as HHmm
+
     const filename = `${formattedDate}${formattedTime}${managerName}.${format}`;
     const intervalIdd = setInterval(() => {
       setProgress((prevProgress) => {
@@ -256,23 +258,22 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
 
         console.log("in file exists 200", presignedData);
 
-        // Proceed with file download
         if (format === "mov") {
           const linkk = document.createElement("a");
-          linkk.href = presignedData; // Ensure this is a valid URL
-          linkk.download = filename; // Set a proper filename
+          linkk.href = presignedData;
+          linkk.download = filename;
           document.body.appendChild(linkk);
           linkk.click();
           document.body.removeChild(linkk);
         } else {
           console.log("in else");
 
-          // If presignedData is a URL, fetch the data first
           if (
             typeof presignedData === "string" &&
             presignedData.startsWith("http")
           ) {
             const response = await fetch(presignedData);
+
             const blob = await response.blob(); // Create blob from fetched data
             await saveAs(blob, filename); // Use clear filename
           } else {

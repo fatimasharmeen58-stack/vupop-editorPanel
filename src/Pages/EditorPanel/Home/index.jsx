@@ -173,6 +173,10 @@ function Home() {
         "managerLogo",
         res?.data?.data?.managerDetails?.logo
       );
+      localStorage.setItem(
+        "managerName",
+        res?.data?.data?.managerDetails?.name
+      );
       setTotalPages(res?.data?.data?.totalPages);
     } catch (err) {
       console.error("Error fetching videos:", err);

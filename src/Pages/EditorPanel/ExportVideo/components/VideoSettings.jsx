@@ -94,7 +94,7 @@ const VideoSettings = ({
                 playIcon={<PlayIcon className="h-20 w-20 text-primary" />}
                 volume={volume / 100}
                 playing={isPlaying}
-                muted={true}
+                // muted={true}
                 onClick={() => setIsPlaying((prev) => !prev)}
                 onEnded={() => setIsPlaying(false)}
                 onDuration={(val) => {
