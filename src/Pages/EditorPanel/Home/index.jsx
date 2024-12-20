@@ -84,6 +84,10 @@ function Home() {
         );
         console.log(response);
         setTier(response?.data?.data?.subscriptionPlan?.name);
+        localStorage.setItem(
+          "tier",
+          response?.data?.data?.subscriptionPlan?.name
+        );
       } catch (err) {
         console.log(err);
       }

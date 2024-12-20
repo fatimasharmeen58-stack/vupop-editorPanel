@@ -14,7 +14,7 @@ import toast from "react-hot-toast";
 
 const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   const [id] = useState(localStorage.getItem("editorId"));
-  const { tier } = useEditors();
+  const tier = localStorage.getItem("tier");
   const managerName = localStorage.getItem("managerName");
   const [selectedCode, setSelectedCode] = useState(exportCodecs[0]);
   const [selectedScanType, setSelectedScanType] = useState(scanType[0]);
@@ -30,6 +30,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   const [loading, setLoading] = useState(false);
   const [disableExportButton, setDisableExportButton] = useState(false);
   const disabledCodecsForMXF = ["HeVC", "AV1"];
+  const [watermark, setWatermark] = useState(false);
 
   // console.log(managerName);
 
@@ -143,6 +144,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
         format,
         editor: id,
         post: itemId,
+        ...(tier === "Enterprise Tier" && { addUsername: watermark }),
       })
       .then(async (res) => {
         // setProgress(75);
@@ -293,6 +295,8 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
     }, 5000); // 2 seconds interval
   };
 
+  console.log(watermark);
+
   return (
     <div className="p-4 font-League_Spartan text-white">
       <div className="flex flex-col items-center">
@@ -394,6 +398,25 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
             ))}
           </div>
         </div>
+        {tier === "Enterprise Tier" && (
+          <div className="font-League_Spartan space-y-2 flex items-center space-x-4 mt-4">
+            <p className="font-semibold mt-2">Add Watermark</p>
+            <div
+              onClick={() => setWatermark((prev) => !prev)}
+              className={`relative w-12 h-6 flex items-center rounded-full cursor-pointer ${
+                watermark ? "bg-primary" : "bg-secondary"
+              }`}
+            >
+              <div
+                className={`absolute w-5 h-5 ${
+                  watermark ? "bg-black" : "bg-white"
+                } rounded-full shadow-md transform transition-transform ${
+                  watermark ? "translate-x-6" : "translate-x-0"
+                }`}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Progressbar */}
