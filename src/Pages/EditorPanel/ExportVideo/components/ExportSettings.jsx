@@ -133,6 +133,16 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
       });
     }, interval); // 3 seconds interval
     console.log("file", videoo, "keyy is", keyy);
+    const datee = new Date();
+    const formattedDate = datee.toLocaleDateString("en-GB").replace(/\//g, ""); // Format as DDMMYYYY
+    const formattedTime = datee
+      .toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })
+      .replace(":", "");
+    const filename = `${formattedDate}${formattedTime}${managerName}`;
 
     await axios
       .put(`/clip/transcoding`, {
@@ -145,6 +155,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
         editor: id,
         post: itemId,
         ...(tier === "Enterprise Tier" && { addUsername: watermark }),
+        filename: filename,
       })
       .then(async (res) => {
         // setProgress(75);
@@ -295,7 +306,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
     }, 5000); // 2 seconds interval
   };
 
-  console.log(watermark);
+  // console.log(watermark);
 
   return (
     <div className="p-4 font-League_Spartan text-white">

@@ -28,11 +28,13 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
   const [files, setFiles] = useState();
   const [video, setVideo] = useState(null);
   const [link, setLink] = useState("");
-  const { managerName, tier } = useEditors();
+  const tier = localStorage.getItem("tier");
+  const managerName = localStorage.getItem("managerName");
   const [loading, setLoading] = useState(false);
   const [disableExportButton, setDisableExportButton] = useState(false);
   const disabledCodecsForMXF = ["HeVC", "AV1"];
   const [exportedTypes, setExportedTypes] = useState([]);
+  const [watermark, setWatermark] = useState(false);
 
   // console.log(managerName);\
   useEffect(() => {
@@ -131,6 +133,16 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
     // let durationn = intervall.end.toFixed(1);
     // let end = durationn - start;
     let interval = 3000;
+    const datee = new Date();
+    const formattedDate = datee.toLocaleDateString("en-GB").replace(/\//g, ""); // Format as DDMMYYYY
+    const formattedTime = datee
+      .toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      })
+      .replace(":", "");
+    const filename = `${formattedDate}${formattedTime}${managerName}`;
 
     const intervalId = setInterval(() => {
       setProgress((prevProgress) => {
@@ -151,6 +163,8 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
         format,
         editor: id,
         posts: itemIds,
+        ...(tier === "Enterprise Tier" && { addUsername: watermark }),
+        filename: filename,
       })
       .then((res) => {
         // setProgress(75);
@@ -454,6 +468,25 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
             ))}
           </div>
         </div>
+        {tier === "Enterprise Tier" && (
+          <div className="font-League_Spartan space-y-2 flex items-center space-x-4 mt-4">
+            <p className="font-semibold mt-2">Add Watermark</p>
+            <div
+              onClick={() => setWatermark((prev) => !prev)}
+              className={`relative w-12 h-6 flex items-center rounded-full cursor-pointer ${
+                watermark ? "bg-primary" : "bg-secondary"
+              }`}
+            >
+              <div
+                className={`absolute w-5 h-5 ${
+                  watermark ? "bg-black" : "bg-white"
+                } rounded-full shadow-md transform transition-transform ${
+                  watermark ? "translate-x-6" : "translate-x-0"
+                }`}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Progressbar */}
