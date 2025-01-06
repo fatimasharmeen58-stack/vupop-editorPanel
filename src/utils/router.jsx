@@ -8,10 +8,23 @@ import Navbar from "../layouts/EditorLayout/components/Navbar";
 import MyContentLibrary from "../Pages/EditorPanel/MyContent/MyContent";
 import ExportBulkVideos from "../Pages/EditorPanel/ExportBulkVideos";
 import ExportVideoGallery from "../Pages/EditorPanel/MyContent/Gallery";
+import { useEffect } from "react";
+
+const RedirectToExternal = () => {
+  useEffect(() => {
+    window.location.href = "https://vupop.io"; // Redirect to the external URL
+  }, []);
+
+  return null; // Render nothing
+};
 
 const router = createBrowserRouter([
   {
     path: "/",
+    element: <RedirectToExternal />, // Use the redirect component here
+  },
+  {
+    path: "/editor/:id",
     element: <MainLayout />,
     children: [
       {
