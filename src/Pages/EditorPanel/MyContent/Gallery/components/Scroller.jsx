@@ -16,7 +16,7 @@ const Scroller = ({ data }) => {
   const { galleryId } = useParams();
   const items = data;
 
-  console.log(items);
+  // console.log(items);
 
   useEffect(() => {
     const updateArrows = () => {
@@ -46,7 +46,7 @@ const Scroller = ({ data }) => {
         labelContainerRef.current.clientWidth / 2 +
         "px";
 
-      console.log(labelContainerRef.current.clientWidth);
+      // console.log(labelContainerRef.current.clientWidth);
     }
   });
 

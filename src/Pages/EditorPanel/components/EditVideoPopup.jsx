@@ -66,7 +66,7 @@ const EditVideoPopup = ({
     let start = interval.start;
     let duration = interval.end.toFixed(1);
     // setFileDuration(duration)
-    console.log("start and duration are", start, " ", duration, "params", id);
+    // console.log("start and duration are", start, " ", duration, "params", id);
     // console.log(item)
     getVideos(start, duration);
   };
@@ -76,7 +76,7 @@ const EditVideoPopup = ({
     await axios
       .get(`/clip/trimmedVideo/${item._id}/${start}/${duration}`)
       .then((res) => {
-        console.log("data is", res?.data);
+        // console.log("data is", res?.data);
         // if(res.data){
         setVideoUrl(res?.data?.videoUrl);
         setFileDuration(res?.data?.duration);

@@ -53,7 +53,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
   }, [keys, intervall]);
 
   // console.log(intervall);
-  console.log(keys);
+  // console.log(keys);
   // console.log(files);
   // console.log(itemIds);
 
@@ -125,7 +125,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
   };
 
   const transcoding = async (codec, format) => {
-    console.log("codec", codec, "format", format);
+    // console.log("codec", codec, "format", format);
     setVideo("");
     setLink("");
     setProgress(1);
@@ -169,7 +169,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
       .then((res) => {
         // setProgress(75);
         // downloadFile(res?.data?.data)
-        console.log("data...", res.data.data);
+        // console.log("data...", res.data.data);
         // exportVideo(res?.data?.data, end, format);
         downloadFile(res?.data?.data, format);
         setVideo(res?.data?.data);
@@ -224,12 +224,12 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
   // Function to check if the file exists using a HEAD request
   const checkFileExists = async (link) => {
     try {
-      console.log("Link in fetch file is:", link);
+      // console.log("Link in fetch file is:", link);
       const response = await fetch(link, { method: "GET" });
-      console.log("Response in file exists:", {
-        status: response.status,
-        statusText: response.statusText,
-      });
+      // console.log("Response in file exists:", {
+      //   status: response.status,
+      //   statusText: response.statusText,
+      // });
       return response.status === 200;
     } catch (error) {
       console.error("Error checking file existence:", error);
@@ -247,7 +247,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
       // console.log("in use", item?.video);
 
       const response = await axios.put("/post/presignedUrl", data);
-      console.log("response is", response.data);
+      // console.log("response is", response.data);
       return response?.data?.data;
       // console.log(response);
       // downloadFile(response?.data?.url, format);
@@ -338,7 +338,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
 
                 resolve();
               } else {
-                console.log("in else for other formats");
+                // console.log("in else for other formats");
                 const response = await fetch(presignedUrl);
                 const blob = await response.blob();
                 await saveAs(blob, `${fileName}.${format}`);

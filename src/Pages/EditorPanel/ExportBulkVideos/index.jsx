@@ -29,7 +29,7 @@ const ExportBulkVideos = () => {
   const [itemIds, setItemIds] = useState();
   const POLLING_INTERVAL = 10000;
 
-  console.log(items);
+  // console.log(items);
 
   useEffect(() => {
     const getPreSignedVideos = async () => {

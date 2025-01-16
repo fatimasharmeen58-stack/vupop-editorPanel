@@ -44,7 +44,7 @@ const Scroller = ({ data }) => {
         labelContainerRef.current.clientWidth / 2 +
         "px";
 
-      console.log(labelContainerRef.current.clientWidth);
+      // console.log(labelContainerRef.current.clientWidth);
     }
   });
 

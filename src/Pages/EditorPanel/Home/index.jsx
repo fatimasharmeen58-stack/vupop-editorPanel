@@ -82,7 +82,7 @@ function Home() {
         const response = await axios.get(
           `/subscriptionPlan/getMyTier?editor=${editorId}`
         );
-        console.log(response);
+        // console.log(response);
         setTier(response?.data?.data?.subscriptionPlan?.name);
         localStorage.setItem(
           "tier",
@@ -96,38 +96,38 @@ function Home() {
   }, [editorId]);
 
   const getZoomLevelParams = (zoomLevel) => {
-    console.log("zoom level", zoomLevel);
+    // console.log("zoom level", zoomLevel);
 
     if (zoomLevel === 1.75) {
-      console.log("adil");
+      // console.log("adil");
       setLimit(5);
       return { day: true };
     } else if (zoomLevel < 1.75 && zoomLevel >= 1.5) {
-      console.log("adil1");
+      // console.log("adil1");
       setLimit(5);
       return { week: true };
     } else if (zoomLevel < 1.5 && zoomLevel >= 1.25) {
-      console.log("adil2");
+      // console.log("adil2");
       setLimit(5);
 
       return { month: true };
     } else if (zoomLevel < 1.25 && zoomLevel >= 1) {
-      console.log("adil3");
+      // console.log("adil3");
       setLimit(5);
 
       return { year: true };
     } else if (zoomLevel > 1.75 && zoomLevel <= 2) {
-      console.log("adil5");
+      // console.log("adil5");
       setLimit(5);
 
       return { halfhour: true };
     } else if (zoomLevel > 2 && zoomLevel <= 2.25) {
-      console.log("adil6");
+      // console.log("adil6");
       setLimit(5);
 
       return { min5: true };
     } else if (zoomLevel > 2.25) {
-      console.log("adil6");
+      // console.log("adil6");
       setLimit(4);
 
       return { sec: true };
@@ -158,7 +158,7 @@ function Home() {
           tags
         )}&mention=${mention}&rating=${rating}&area[0]=${newArea}&proximity=${proximity}&limit=${limit}&page=${pages}`
       );
-      console.log(res?.data);
+      // console.log(res?.data);
 
       const newVideos =
         res.data.data.posts.map((post) => ({
@@ -191,7 +191,7 @@ function Home() {
 
   const handleZoomChange = () => {
     const params = getZoomLevelParams(zoomLevel);
-    console.log(params, pages);
+    // console.log(params, pages);
     getFilteredVideo(params);
   };
 
@@ -200,7 +200,7 @@ function Home() {
       const [entry] = entries;
       if (entry.isIntersecting && !loading && pages < totalPages) {
         const lastVisibleIndex = Number(entry.target.dataset.id);
-        console.log("Intersected index:", lastVisibleIndex);
+        // console.log("Intersected index:", lastVisibleIndex);
         if (lastVisibleIndex >= videos.length - 5) {
           setPages((prevPage) => prevPage + 1);
         }
@@ -299,7 +299,7 @@ function Home() {
     setShowDownloads(false);
   };
 
-  console.log(videos);
+  // console.log(videos);
 
   //overflow-y-auto scrollbar-hide
   return (

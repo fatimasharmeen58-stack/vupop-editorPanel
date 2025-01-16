@@ -34,7 +34,7 @@ const ExportVideoPopup = ({
         duration: fileDuration,
       })
       .then((res) => {
-        console.log("data is", res?.data);
+        // console.log("data is", res?.data);
         downloadFile();
       })
       .catch((err) => {
@@ -45,7 +45,7 @@ const ExportVideoPopup = ({
   };
 
   const downloadFile = async () => {
-    console.log("in download file");
+    // console.log("in download file");
     try {
       if (!link) {
         throw new Error("Link is not defined");
@@ -58,7 +58,7 @@ const ExportVideoPopup = ({
       const name = filename.split("%")[1];
       const extension = filename.substring(filename.lastIndexOf(".") + 1);
 
-      console.log("Attempting to fetch:", link);
+      // console.log("Attempting to fetch:", link);
 
       const response = await fetch(link);
 
@@ -101,7 +101,7 @@ const ExportVideoPopup = ({
 
   const handleCodec = (code) => {
     setLoader(true);
-    console.log(code);
+    // console.log(code);
     setSelectedCode(code);
     let codec = "";
 
@@ -120,7 +120,7 @@ const ExportVideoPopup = ({
   };
 
   const handleFormat = (vformat) => {
-    console.log(vformat);
+    // console.log(vformat);
     setSelectedFormat(vformat);
     setLoader(true);
 
@@ -135,7 +135,7 @@ const ExportVideoPopup = ({
       format = "mov";
     }
     if (format) {
-      console.log("in change", format);
+      // console.log("in change", format);
       if (vformat == "Avd Dnx") {
         changeCodec("dnxhd");
       } else if (vformat == "ProRes") {
@@ -147,7 +147,7 @@ const ExportVideoPopup = ({
   };
 
   const changeCodec = async (codec) => {
-    console.log("in change codec", codec, selectedScanType);
+    // console.log("in change codec", codec, selectedScanType);
     // setLoader(true)
     await axios
       .put(`format/changeCodec`, {
@@ -157,9 +157,9 @@ const ExportVideoPopup = ({
       })
       .then((res) => {
         setLoader(false);
-        console.log("data is", res?.data);
+        // console.log("data is", res?.data);
         // if(res.data){
-        console.log("changed format is", res.data);
+        // console.log("changed format is", res.data);
         setLink(res?.data?.videoUrl);
         // setLoader(false)
         // }
@@ -173,7 +173,7 @@ const ExportVideoPopup = ({
   };
 
   const changeFormat = async (videoFormat, vformat) => {
-    console.log("in change format", videoFormat);
+    // console.log("in change format", videoFormat);
     // setLoader(true)
     await axios
       .put(`format/changeFormat`, {
@@ -183,7 +183,7 @@ const ExportVideoPopup = ({
       })
       .then((res) => {
         // if(res.data){
-        console.log("changed format is", res.data);
+        // console.log("changed format is", res.data);
         setLink(res?.data?.videoUrl);
         if (vformat == "Avd Dnx") {
           changeCodec("dnxhd");

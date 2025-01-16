@@ -11,11 +11,11 @@ function Zoomer({ zoomLevel, setZoomLevel, setPages, loading }) {
   const handleZoomOut = () => {
     if (zoomLevel > 1) {
       setZoomLevel((prevZoom) => prevZoom - 0.25);
-      setPages(1)
+      setPages(1);
     }
   };
 
-  console.log(zoomLevel);
+  // console.log(zoomLevel);
 
   return (
     <div className="flex items-center justify-end">

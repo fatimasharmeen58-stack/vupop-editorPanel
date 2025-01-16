@@ -12,7 +12,7 @@ import { saveAs } from "file-saver";
 import { useEditors } from "../../../../Context/EditorContext";
 import toast from "react-hot-toast";
 
-const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
+const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
   const [id] = useState(localStorage.getItem("editorId"));
   const tier = localStorage.getItem("tier");
   const managerName = localStorage.getItem("managerName");
@@ -31,6 +31,12 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   const [disableExportButton, setDisableExportButton] = useState(false);
   const disabledCodecsForMXF = ["HeVC", "AV1"];
   const [watermark, setWatermark] = useState(false);
+  const [isUHD, setIsUHD] = useState(false);
+  const [bitrate, setBitrate] = useState("");
+
+  const toggleSwitch = () => {
+    setIsUHD((prev) => !prev);
+  };
 
   // console.log(managerName);
 
@@ -38,7 +44,8 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
     tier === "Social Tier"
       ? setExportedTypes(["Mp4"])
       : setExportedTypes(exportTypes);
-  }, [tier]);
+    setIsHD(isUHD);
+  }, [tier, isUHD]);
 
   const generateLink = () => {
     setLink(video);
@@ -78,6 +85,21 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
     }
   }, [item]);
 
+  const getBitrateOptions = () => {
+    if (selectedFormat === "Mp4" || selectedFormat === "MXF") {
+      return isUHD
+        ? Array.from({ length: 16 }, (_, i) => i + 15)
+        : Array.from({ length: 6 }, (_, i) => i + 5);
+    } else if (selectedFormat === "Avd Dnx" && !isUHD) {
+      return [115, 120, 145, 175, 185, 220, 240, 290, 365, 440];
+    } else if (selectedFormat === "ProRes" && !isUHD) {
+      return [45, 102, 147, 220, 330, 500];
+    } else if (selectedFormat === "ProRes" && isUHD) {
+      return [170, 360, 540, 730, 1300, 2100];
+    }
+    return [];
+  };
+
   const selectCodec = async (link) => {
     setLoading(true);
     setDisableExportButton(true);
@@ -111,9 +133,9 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   };
 
   const transcoding = async (codec, format) => {
-    console.log(loading);
+    // console.log(loading);
 
-    console.log("codec", codec, "format", format);
+    // console.log("codec", codec, "format", format);
     setVideo("");
     setLink("");
     setProgress(1);
@@ -132,7 +154,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
         }
       });
     }, interval); // 3 seconds interval
-    console.log("file", videoo, "keyy is", keyy);
+    // console.log("file", videoo, "keyy is", keyy);
     const datee = new Date();
     const formattedDate = datee.toLocaleDateString("en-GB").replace(/\//g, ""); // Format as DDMMYYYY
     const formattedTime = datee
@@ -160,7 +182,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
       .then(async (res) => {
         // setProgress(75);
         // downloadFile(res?.data?.data)
-        console.log("data...", res.data.data);
+        // console.log("data...", res.data.data);
         downloadFile(res?.data?.data, format);
         // exportVideo(res?.data?.data, end, format);
         setOriginalVideo(res?.data?.data);
@@ -180,7 +202,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
   };
 
   const getPreSignedVideo = async (item) => {
-    console.log("presigned item is", item);
+    // console.log("presigned item is", item);
     const data = {
       key: item,
     };
@@ -189,7 +211,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
       // console.log("in use", item?.video);
 
       const response = await axios.put("/post/presignedUrl", data);
-      console.log("response is", response.data);
+      // console.log("response is", response.data);
       return response?.data?.data;
       // console.log(response);
       // downloadFile(response?.data?.url, format);
@@ -202,12 +224,12 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
 
   const checkFileExists = async (link) => {
     try {
-      console.log("Link in fetch file is:", link);
+      // console.log("Link in fetch file is:", link);
       const response = await fetch(link, { method: "GET" });
-      console.log("Response in file exists:", {
-        status: response.status,
-        statusText: response.statusText,
-      });
+      // console.log("Response in file exists:", {
+      //   status: response.status,
+      //   statusText: response.statusText,
+      // });
       return response.status === 200;
     } catch (error) {
       console.error("Error checking file existence:", error);
@@ -226,15 +248,14 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
     let fileExists = false;
     const datee = new Date();
 
-    // Format date and time as DDMMYYYY_HHmm + broadcaster name
-    const formattedDate = datee.toLocaleDateString("en-GB").replace(/\//g, ""); // Format as DDMMYYYY
+    const formattedDate = datee.toLocaleDateString("en-GB").replace(/\//g, "");
     const formattedTime = datee
       .toLocaleTimeString("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
       })
-      .replace(":", ""); // Format as HHmm
+      .replace(":", "");
 
     const filename = `${formattedDate}${formattedTime}${managerName}.${format}`;
     const intervalIdd = setInterval(() => {
@@ -246,12 +267,12 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
           return prevProgress;
         }
       });
-    }, 6000); // 3 seconds interval
+    }, 6000);
     const intervalId = setInterval(async () => {
       attempt += 1;
       if (attempt > maxRetries) {
         clearInterval(intervalIdd);
-        clearInterval(intervalId); // Stop checking after maxRetries
+        clearInterval(intervalId);
         toast.error(
           "File not available after multiple attempts. Please try again later."
         );
@@ -259,17 +280,17 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
         return;
       }
       const presignedData = await getPreSignedVideo(link);
-      console.log(presignedData);
+      // console.log(presignedData);
 
       fileExists = await checkFileExists(presignedData);
 
       if (fileExists) {
-        console.log("in file exists", presignedData);
+        // console.log("in file exists", presignedData);
         // exportVideo(link);
         clearInterval(intervalIdd);
-        clearInterval(intervalId); // Clear the interval when file is found
+        clearInterval(intervalId);
 
-        console.log("in file exists 200", presignedData);
+        // console.log("in file exists 200", presignedData);
 
         if (format === "mov") {
           const linkk = document.createElement("a");
@@ -279,7 +300,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
           linkk.click();
           document.body.removeChild(linkk);
         } else {
-          console.log("in else");
+          // console.log("in else");
 
           if (
             typeof presignedData === "string" &&
@@ -287,13 +308,13 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
           ) {
             const response = await fetch(presignedData);
 
-            const blob = await response.blob(); // Create blob from fetched data
-            await saveAs(blob, filename); // Use clear filename
+            const blob = await response.blob();
+            await saveAs(blob, filename);
           } else {
             const blob = new Blob([presignedData], {
               type: "application/octet-stream",
             });
-            await saveAs(blob, filename); // Use clear filename
+            await saveAs(blob, filename);
           }
         }
 
@@ -303,10 +324,14 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
         toast.success("File downloaded successfully");
         return;
       }
-    }, 5000); // 2 seconds interval
+    }, 5000);
   };
 
-  // console.log(watermark);
+  const handleBitrateChange = (e) => {
+    setBitrate(e.target.value);
+  };
+
+  // console.log(selectedFormat);
 
   return (
     <div className="p-4 font-League_Spartan text-white">
@@ -351,12 +376,13 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
                   if (format == "MXF") {
                     setSelectedCode(exportCodecs[0]);
                   }
+                  setBitrate("");
                 }}
                 className={`${
                   selectedFormat === format
                     ? "bg-primary text-[#313136]"
                     : "text-primary"
-                } rounded-md px-4 p-1 cursor-pointer font-semibold`}
+                } rounded-md px-4 p-1 cursor-pointer font-semibold whitespace-nowrap`}
               >
                 {format}
               </div>
@@ -415,12 +441,12 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
             <div
               onClick={() => setWatermark((prev) => !prev)}
               className={`relative w-12 h-6 flex items-center rounded-full cursor-pointer ${
-                watermark ? "bg-primary" : "bg-secondary"
+                watermark ? "bg-primary" : "bg-[#313136]"
               }`}
             >
               <div
                 className={`absolute w-5 h-5 ${
-                  watermark ? "bg-black" : "bg-white"
+                  watermark ? "bg-[#313136]" : "bg-white"
                 } rounded-full shadow-md transform transition-transform ${
                   watermark ? "translate-x-6" : "translate-x-0"
                 }`}
@@ -428,6 +454,43 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId }) => {
             </div>
           </div>
         )}
+        {tier === "Enterprise Tier" && selectedFormat != "Avd Dnx" && (
+          <div className="font-League_Spartan flex items-center space-x-4 mt-6">
+            <label className={`font-bold text-white transition-colors`}>
+              HD
+            </label>
+            <div className="relative" onClick={toggleSwitch}>
+              <span className="toggle-label bg-primary w-12 h-6 rounded-full flex items-center p-0.5 cursor-pointer transition-all">
+                <span
+                  className={`bg-[#313136] w-5 h-5 rounded-full shadow-md transform transition-transform ${
+                    isUHD ? "translate-x-6" : "translate-x-0"
+                  }`}
+                />
+              </span>
+            </div>
+            <label className={`font-bold text-white transition-colors`}>
+              UHD
+            </label>
+          </div>
+        )}
+
+        <div className="font-League_Spartan flex items-center space-x-4 mt-6">
+          <label className="font-semibold mt-2">Bitrate</label>
+          <select
+            value={bitrate}
+            onChange={handleBitrateChange}
+            className="w-1/2 p-2 border border-[#313136] rounded-md bg-[#313136] text-white"
+          >
+            <option value="" disabled>
+              Select Bitrate
+            </option>
+            {getBitrateOptions().map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Progressbar */}

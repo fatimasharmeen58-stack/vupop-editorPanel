@@ -4,7 +4,7 @@ import { useParams, useLocation } from "react-router-dom";
 const Gallery = () => {
   const { state } = useLocation(); // Using useLocation hook to access location object
   const items = state ? state.item : []; // Check if state exists before accessing posts
-  console.log(items);
+  // console.log(items);
 
   return (
     <div>

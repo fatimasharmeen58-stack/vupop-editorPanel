@@ -12,7 +12,7 @@ const ExportVideoPopup = ({ closeModal, item }) => {
   const playerRef = useRef(null);
 
   const getPreSignedVideo = async (item) => {
-    console.log("presigned item is", item);
+    // console.log("presigned item is", item);
     const data = {
       key: item,
     };
@@ -21,7 +21,7 @@ const ExportVideoPopup = ({ closeModal, item }) => {
       // console.log("in use", item?.video);
 
       const response = await axios.put("/post/presignedUrl", data);
-      console.log("response is", response.data);
+      // console.log("response is", response.data);
       return response?.data?.url;
       // console.log(response);
       // downloadFile(response?.data?.url, format);
@@ -33,12 +33,12 @@ const ExportVideoPopup = ({ closeModal, item }) => {
   };
 
   const handleDownload = () => {
-    console.log("Download video");
+    // console.log("Download video");
     downloadFile();
   };
 
   const downloadFile = async () => {
-    console.log("in download file");
+    // console.log("in download file");
 
     let data = JSON.parse(localStorage.getItem("broadcasterData"));
     try {

@@ -14,7 +14,7 @@ const Gallery = () => {
       try {
         const response = await axios.get(`/clip/getCloudStorage?editor=${id}`);
         if (response) {
-          console.log(response?.data);
+          // console.log(response?.data);
         }
         setItems(response?.data?.data?.data?.posts || []);
       } catch (error) {

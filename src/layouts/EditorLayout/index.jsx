@@ -94,7 +94,7 @@ const EditorLayout = () => {
           const decryptedText = new TextDecoder().decode(decrypted);
           setDecryptedId(decryptedText);
           localStorage.setItem("editorId", decryptedText);
-          console.log("Decrypted id:", decryptedText);
+          // console.log("Decrypted id:", decryptedText);
         } catch (error) {
           console.error("Error decrypting id:", error);
         }

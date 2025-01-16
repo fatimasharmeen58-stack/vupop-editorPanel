@@ -20,10 +20,10 @@ const SupportPopup = ({ closeSupportPopup }) => {
     };
     try {
       const response = await axios.post("/help/", formData);
-      console.log(response);
+      // console.log(response);
 
       if (response.status === 200) {
-        console.log("Help Message submitted successfully");
+        // console.log("Help Message submitted successfully");
         toast.success("Help Message submitted successfully");
         closeSupportPopup();
       } else {

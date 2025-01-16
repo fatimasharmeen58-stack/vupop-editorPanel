@@ -57,14 +57,14 @@ const MenuBar = ({
   });
 
   const fetchSuggestions = (input) => {
-    console.log(input);
+    // console.log(input);
     const autocompleteService =
       new window.google.maps.places.AutocompleteService();
     autocompleteService.getPlacePredictions(
       { input },
       (predictions, status) => {
         if (status === window.google.maps.places.PlacesServiceStatus.OK) {
-          console.log(predictions);
+          // console.log(predictions);
           setSuggestions(predictions);
         } else {
           console.error("Error fetching autocomplete suggestions:", status);
@@ -113,8 +113,8 @@ const MenuBar = ({
   const getDateTime = () => {
     let date = filters.timeRange.date;
     let time = filters.timeRange.time;
-    console.log(date);
-    console.log(time);
+    // console.log(date);
+    // console.log(time);
 
     // Ensure date and time arrays are defined and have valid elements
     if (date && time && date.length >= 2 && time.length >= 2) {
@@ -268,7 +268,7 @@ const MenuBar = ({
       await axios
         .get(`post/getPostToSearch`)
         .then((res) => {
-          console.log("meta data is", res.data.data);
+          // console.log("meta data is", res.data.data);
           setmetadata(res.data.data[0]);
         })
         .catch((err) => {

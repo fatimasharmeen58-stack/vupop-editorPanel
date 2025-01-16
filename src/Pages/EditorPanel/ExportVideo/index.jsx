@@ -29,8 +29,9 @@ const ExportVideo = () => {
   const [rotation, setRotaion] = useState(0);
   const POLLING_INTERVAL = 10000; // Poll every 5 seconds
   const [itemId, setItemId] = useState();
+  const [isHD, setIsHD] = useState(false);
 
-  // console.log(item);
+  console.log(item);
 
   useEffect(() => {
     const getPreSignedVideo = async () => {
@@ -38,10 +39,10 @@ const ExportVideo = () => {
         key: item?.video,
       };
       const portraitData = {
-        key: item?.portraitVideo,
+        key: !isHD ? item?.portraitVideo : item?.portraitVideoUHD,
       };
       const landscapeData = {
-        key: item?.landscapeVideo,
+        key: !isHD ? item?.landscapeVideo : item?.landscapeVideoUHD,
       };
       try {
         // console.log("in use", item?.video);
@@ -49,7 +50,7 @@ const ExportVideo = () => {
         const response = await axios.put("/post/presignedUrl", data);
         const resp = await axios.put("/post/presignedUrl", portraitData);
         const res = await axios.put("/post/presignedUrl", landscapeData);
-        console.log(response);
+        // console.log(response);
         setPreSignedVideo(response?.data?.data);
         setPreSignedPortraitVideo(resp?.data?.data);
         setPreSignedLandscapeVideo(res?.data?.data);
@@ -60,14 +61,14 @@ const ExportVideo = () => {
     if (item?.video) {
       getPreSignedVideo();
     }
-  }, [item]);
+  }, [item, isHD]);
 
   useEffect(() => {
     const changeRatio = async () => {
-      console.log("video ratio is", videoRatio);
+      // console.log("video ratio is", videoRatio);
       if (videoRatio == "default") {
         setVideo(preSignedVideo);
-        console.log("keyyy", item.video);
+        // console.log("keyyy", item.video);
         setKey(item?.video);
       } else if (videoRatio == "portrait") {
         setVideo(portraitVideo);
@@ -112,6 +113,7 @@ const ExportVideo = () => {
   };
 
   // console.log(video);
+  // console.log(isHD);
 
   return (
     <div className="flex flex-col gap-2 p-4">
@@ -141,6 +143,7 @@ const ExportVideo = () => {
               intervall={interval}
               keyy={key}
               itemId={itemId}
+              setIsHD={setIsHD}
             />
           </div>
         </>
