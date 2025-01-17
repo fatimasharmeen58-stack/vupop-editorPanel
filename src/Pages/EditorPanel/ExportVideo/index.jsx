@@ -68,14 +68,14 @@ const ExportVideo = () => {
       // console.log("video ratio is", videoRatio);
       if (videoRatio == "default") {
         setVideo(preSignedVideo);
-        // console.log("keyyy", item.video);
+        // console.log("keyyy", preSignedVideo);
         setKey(item?.video);
       } else if (videoRatio == "portrait") {
         setVideo(portraitVideo);
-        setKey(item?.portraitVideo);
+        setKey(!isHD ? item?.portraitVideo : item?.portraitVideoUHD);
       } else if (videoRatio == "landscape") {
         setVideo(landscapeVideo);
-        setKey(item?.landscapeVideo);
+        setKey(!isHD ? item?.landscapeVideo : item?.landscapeVideoUHD);
       } else if (videoRatio == "rotation") {
         let vid = rotatedVideos[rotation];
         // console.log("in rotation",rotatedVideos, vid, "rotation is", rotation)
@@ -84,7 +84,7 @@ const ExportVideo = () => {
       }
     };
     changeRatio();
-  }, [videoRatio, rotation]);
+  }, [videoRatio, rotation, isHD]);
 
   useEffect(() => {
     setVideo(preSignedVideo);
@@ -138,6 +138,7 @@ const ExportVideo = () => {
               setRotaion={setRotaion}
             />
             <ExportSettings
+              videoRatio={videoRatio}
               item={item}
               videoo={video}
               intervall={interval}

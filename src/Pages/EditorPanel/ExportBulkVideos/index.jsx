@@ -28,6 +28,7 @@ const ExportBulkVideos = () => {
   const [rotatedVideos, setRotatedVideos] = useState(preSignedVideos);
   const [itemIds, setItemIds] = useState();
   const POLLING_INTERVAL = 10000;
+  const [isHD, setIsHD] = useState(false);
 
   // console.log(items);
 
@@ -35,8 +36,8 @@ const ExportBulkVideos = () => {
     const getPreSignedVideos = async () => {
       const promises = items.map(async (item, index) => {
         const data = { key: item.video };
-        const portraitData = { key: item.portraitVideo };
-        const landscapeData = { key: item.landscapeVideo };
+        const portraitData = { key: isHD ? item.portraitVideo : item?.portraitVideoUHD };
+        const landscapeData = { key: isHD ? item.landscapeVideo : item?.landscapeVideoUHD };
 
         try {
           const [response, resp, res] = await Promise.all([
@@ -72,7 +73,7 @@ const ExportBulkVideos = () => {
     if (items) {
       getPreSignedVideos();
     }
-  }, [items]);
+  }, [items, isHD]);
 
   useEffect(() => {
     const updatedVideosAndKeys = items.map((item, index) => {
@@ -252,6 +253,7 @@ const ExportBulkVideos = () => {
               intervall={intervals}
               keys={keys}
               itemIds={itemIds}
+              setIsHD={setIsHD}
             />
           </div>
         </>

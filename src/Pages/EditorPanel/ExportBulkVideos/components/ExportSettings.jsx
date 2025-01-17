@@ -16,7 +16,7 @@ import { useEditors } from "../../../../Context/EditorContext";
 import toast from "react-hot-toast";
 import { linkClasses } from "@mui/material";
 
-const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
+const ExportSettings = ({ item, intervall, videoo, keys, itemIds, setIsHD }) => {
   const [id] = useState(localStorage.getItem("editorId"));
   const [selectedFormat, setSelectedFormat] = useState(exportTypes[0]);
   const [selectedCode, setSelectedCode] = useState(exportCodecs[0]);
@@ -35,13 +35,42 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
   const disabledCodecsForMXF = ["HeVC", "AV1"];
   const [exportedTypes, setExportedTypes] = useState([]);
   const [watermark, setWatermark] = useState(false);
+  const [isUHD, setIsUHD] = useState(false);
+  const [bitrate, setBitrate] = useState("");
+
+  console.log(isUHD, bitrate);
+  
+
+  const toggleSwitch = () => {
+    setIsUHD((prev) => !prev);
+  };
+
+  const getBitrateOptions = () => {
+    if (selectedFormat === "Mp4" || selectedFormat === "MXF") {
+      return isUHD
+        ? Array.from({ length: 16 }, (_, i) => i + 15)
+        : Array.from({ length: 6 }, (_, i) => i + 5);
+    } else if (selectedFormat === "Avd Dnx" && !isUHD) {
+      return [115, 120, 145, 175, 185, 220, 240, 290, 365, 440];
+    } else if (selectedFormat === "ProRes" && !isUHD) {
+      return [45, 102, 147, 220, 330, 500];
+    } else if (selectedFormat === "ProRes" && isUHD) {
+      return [170, 360, 540, 730, 1300, 2100];
+    }
+    return [];
+  };
+
+  const handleBitrateChange = (e) => {
+    setBitrate(e.target.value);
+  };
 
   // console.log(managerName);\
   useEffect(() => {
     tier === "Social Tier"
       ? setExportedTypes(["Mp4"])
       : setExportedTypes(exportTypes);
-  }, [tier]);
+    setIsHD(isUHD);
+  }, [tier, isUHD]);
 
   useEffect(() => {
     const newFiles = keys.map((key, index) => ({
@@ -487,6 +516,43 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds }) => {
             </div>
           </div>
         )}
+        {tier === "Enterprise Tier" && selectedFormat != "Avd Dnx" && (
+          <div className="font-League_Spartan flex items-center space-x-4 mt-6">
+            <label className={`font-bold text-white transition-colors`}>
+              HD
+            </label>
+            <div className="relative" onClick={toggleSwitch}>
+              <span className="toggle-label bg-primary w-12 h-6 rounded-full flex items-center p-0.5 cursor-pointer transition-all">
+                <span
+                  className={`bg-[#313136] w-5 h-5 rounded-full shadow-md transform transition-transform ${
+                    isUHD ? "translate-x-6" : "translate-x-0"
+                  }`}
+                />
+              </span>
+            </div>
+            <label className={`font-bold text-white transition-colors`}>
+              UHD
+            </label>
+          </div>
+        )}
+
+        <div className="font-League_Spartan flex items-center space-x-4 mt-6">
+          <label className="font-semibold mt-2">Bitrate</label>
+          <select
+            value={bitrate}
+            onChange={handleBitrateChange}
+            className="w-1/2 p-2 border border-[#313136] rounded-md bg-[#313136] text-white"
+          >
+            <option value="" disabled>
+              Select Bitrate
+            </option>
+            {getBitrateOptions().map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Progressbar */}

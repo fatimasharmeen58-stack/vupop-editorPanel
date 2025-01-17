@@ -35,6 +35,8 @@ const VideoSettings = ({
   const [mention, setMention] = useState([]);
   const [views, setViews] = useState(0);
 
+  // console.log(video);
+
   useEffect(() => {
     const getVideoData = async () => {
       await axios
@@ -68,6 +70,21 @@ const VideoSettings = ({
     if (playerRef.current) {
       playerRef.current.getInternalPlayer().currentTime = time;
     }
+  };
+
+  const getBitrateOptions = () => {
+    if (selectedFormat === "Mp4" || selectedFormat === "MXF") {
+      return isUHD
+        ? Array.from({ length: 16 }, (_, i) => i + 15)
+        : Array.from({ length: 6 }, (_, i) => i + 5);
+    } else if (selectedFormat === "Avd Dnx" && !isUHD) {
+      return [115, 120, 145, 175, 185, 220, 240, 290, 365, 440];
+    } else if (selectedFormat === "ProRes" && !isUHD) {
+      return [45, 102, 147, 220, 330, 500];
+    } else if (selectedFormat === "ProRes" && isUHD) {
+      return [170, 360, 540, 730, 1300, 2100];
+    }
+    return [];
   };
 
   const handleVolumeChange = (event) => {

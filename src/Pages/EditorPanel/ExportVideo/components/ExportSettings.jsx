@@ -12,7 +12,15 @@ import { saveAs } from "file-saver";
 import { useEditors } from "../../../../Context/EditorContext";
 import toast from "react-hot-toast";
 
-const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
+const ExportSettings = ({
+  item,
+  intervall,
+  videoo,
+  keyy,
+  itemId,
+  setIsHD,
+  videoRatio,
+}) => {
   const [id] = useState(localStorage.getItem("editorId"));
   const tier = localStorage.getItem("tier");
   const managerName = localStorage.getItem("managerName");
@@ -30,9 +38,13 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
   const [loading, setLoading] = useState(false);
   const [disableExportButton, setDisableExportButton] = useState(false);
   const disabledCodecsForMXF = ["HeVC", "AV1"];
+  const disableCodecForInterlaced = ["AV1"];
   const [watermark, setWatermark] = useState(false);
   const [isUHD, setIsUHD] = useState(false);
   const [bitrate, setBitrate] = useState("");
+
+  console.log(isUHD, bitrate);
+  // console.log(videoRatio);
 
   const toggleSwitch = () => {
     setIsUHD((prev) => !prev);
@@ -101,6 +113,7 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
   };
 
   const selectCodec = async (link) => {
+    if (!bitrate) return toast.error("Bitrate not Selected!");
     setLoading(true);
     setDisableExportButton(true);
     let codec,
@@ -178,6 +191,19 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
         post: itemId,
         ...(tier === "Enterprise Tier" && { addUsername: watermark }),
         filename: filename,
+        ratio:
+          videoRatio === "default"
+            ? "1920x1080"
+            : videoRatio === "landscape"
+            ? isUHD
+              ? "3840x2160"
+              : "1920x1080"
+            : videoRatio === "portrait"
+            ? isUHD
+              ? "2160x3840"
+              : "1080x1920"
+            : "1920x1080",
+        bitrate,
       })
       .then(async (res) => {
         // setProgress(75);
@@ -328,10 +354,11 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
   };
 
   const handleBitrateChange = (e) => {
-    setBitrate(e.target.value);
+    setBitrate(Number(e.target.value));
   };
 
   // console.log(selectedFormat);
+  console.log(selectedCode);
 
   return (
     <div className="p-4 font-League_Spartan text-white">
@@ -394,7 +421,11 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
           <div className="bg-[#313136] inline-flex flex-row p-1 rounded-md gap-1">
             {exportCodecs.map((code, index) => {
               const isDisabled =
-                selectedFormat === "MXF" && disabledCodecsForMXF.includes(code);
+                (selectedFormat === "MXF" &&
+                  disabledCodecsForMXF.includes(code)) ||
+                (selectedScanType === "Interlaced" &&
+                  disableCodecForInterlaced.includes(code));
+
               return (
                 <div
                   key={index}
@@ -423,7 +454,10 @@ const ExportSettings = ({ item, intervall, videoo, keyy, itemId, setIsHD }) => {
             {scanType.map((scan, index) => (
               <div
                 key={index}
-                onClick={() => setSelectedScanType(scan)}
+                onClick={() => {
+                  setSelectedScanType(scan);
+                  if (scan === "Interlaced") setSelectedCode("H.264");
+                }}
                 className={`${
                   selectedScanType === scan
                     ? "bg-primary text-[#313136]"
