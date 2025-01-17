@@ -178,6 +178,18 @@ const ExportSettings = ({
       })
       .replace(":", "");
     const filename = `${formattedDate}${formattedTime}${managerName}`;
+    const ratio =
+      videoRatio === "default"
+        ? "1920x1080"
+        : videoRatio === "landscape"
+        ? isUHD
+          ? "3840x2160"
+          : "1920x1080"
+        : videoRatio === "portrait"
+        ? isUHD
+          ? "2160x3840"
+          : "1080x1920"
+        : "1920x1080";
 
     await axios
       .put(`/clip/transcoding`, {
@@ -191,18 +203,7 @@ const ExportSettings = ({
         post: itemId,
         ...(tier === "Enterprise Tier" && { addUsername: watermark }),
         filename: filename,
-        ratio:
-          videoRatio === "default"
-            ? "1920x1080"
-            : videoRatio === "landscape"
-            ? isUHD
-              ? "3840x2160"
-              : "1920x1080"
-            : videoRatio === "portrait"
-            ? isUHD
-              ? "2160x3840"
-              : "1080x1920"
-            : "1920x1080",
+        ratio: ratio,
         bitrate,
       })
       .then(async (res) => {
