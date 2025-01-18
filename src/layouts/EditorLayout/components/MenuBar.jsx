@@ -280,7 +280,7 @@ const MenuBar = ({
     getmetadata();
   }, []);
 
-  console.log("metadata is", metadata);
+  // console.log("metadata is", metadata);
 
   return (
     <nav

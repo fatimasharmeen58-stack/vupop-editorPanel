@@ -45,7 +45,7 @@ const Locations = ({
   const [isMapPopupOpen, setIsMapPopupOpen] = useState(false);
   const [currentLocation, setCurrentLocation] = useState("");
 
-  console.log(metadata);
+  // console.log(metadata);
 
   // Fetch user's current location on mount
   useEffect(() => {
