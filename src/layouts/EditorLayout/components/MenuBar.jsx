@@ -279,6 +279,9 @@ const MenuBar = ({
     };
     getmetadata();
   }, []);
+
+  console.log("metadata is", metadata);
+
   return (
     <nav
       ref={navRef}
@@ -295,7 +298,7 @@ const MenuBar = ({
         setSearchValue={setSearchLocationValue}
         locationRange={locationRange}
         setLocationRange={setLocationRange}
-        metadata={metadata?.uniqueAreas}
+        metadata={metadata?.uniqueAreas || []}
         setProximity={setProximity}
         suggestion={suggestions}
         handleInputChange={handleInputChange}

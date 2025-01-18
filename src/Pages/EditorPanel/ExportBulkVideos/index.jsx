@@ -36,8 +36,12 @@ const ExportBulkVideos = () => {
     const getPreSignedVideos = async () => {
       const promises = items.map(async (item, index) => {
         const data = { key: item.video };
-        const portraitData = { key: isHD ? item.portraitVideo : item?.portraitVideoUHD };
-        const landscapeData = { key: isHD ? item.landscapeVideo : item?.landscapeVideoUHD };
+        const portraitData = {
+          key: !isHD ? item.portraitVideo : item?.portraitVideoUHD,
+        };
+        const landscapeData = {
+          key: !isHD ? item.landscapeVideo : item?.landscapeVideoUHD,
+        };
 
         try {
           const [response, resp, res] = await Promise.all([
@@ -85,10 +89,10 @@ const ExportBulkVideos = () => {
         key = item?.video;
       } else if (videoRatios[index] === "portrait") {
         video = preSignedPortraitVideos[index] || preSignedVideos[index];
-        key = item?.portraitVideo;
+        key = !isHD ? item.portraitVideo : item?.portraitVideoUHD;
       } else if (videoRatios[index] === "landscape") {
         video = preSignedLandscapeVideos[index] || preSignedVideos[index];
-        key = item?.landscapeVideo;
+        key = !isHD ? item.landscapeVideo : item?.landscapeVideoUHD;
       } else if (videoRatios[index] === "rotation") {
         video = rotatedVideos[index] || preSignedVideos[index];
         key = item?.video;
@@ -254,6 +258,7 @@ const ExportBulkVideos = () => {
               keys={keys}
               itemIds={itemIds}
               setIsHD={setIsHD}
+              videoRatios={videoRatios}
             />
           </div>
         </>

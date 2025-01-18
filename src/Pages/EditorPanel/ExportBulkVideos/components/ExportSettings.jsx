@@ -16,7 +16,15 @@ import { useEditors } from "../../../../Context/EditorContext";
 import toast from "react-hot-toast";
 import { linkClasses } from "@mui/material";
 
-const ExportSettings = ({ item, intervall, videoo, keys, itemIds, setIsHD }) => {
+const ExportSettings = ({
+  item,
+  intervall,
+  videoo,
+  keys,
+  itemIds,
+  setIsHD,
+  videoRatios,
+}) => {
   const [id] = useState(localStorage.getItem("editorId"));
   const [selectedFormat, setSelectedFormat] = useState(exportTypes[0]);
   const [selectedCode, setSelectedCode] = useState(exportCodecs[0]);
@@ -39,7 +47,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds, setIsHD }) => 
   const [bitrate, setBitrate] = useState("");
 
   console.log(isUHD, bitrate);
-  
+  // console.log(videoRatios);
 
   const toggleSwitch = () => {
     setIsUHD((prev) => !prev);
@@ -172,6 +180,18 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds, setIsHD }) => 
       })
       .replace(":", "");
     const filename = `${formattedDate}${formattedTime}${managerName}`;
+    const ratio =
+      videoRatios[0] === "default"
+        ? "1920x1080"
+        : videoRatios[0] === "landscape"
+        ? isUHD
+          ? "3840x2160"
+          : "1920x1080"
+        : videoRatios[0] === "portrait"
+        ? isUHD
+          ? "2160x3840"
+          : "1080x1920"
+        : "1920x1080";
 
     const intervalId = setInterval(() => {
       setProgress((prevProgress) => {
@@ -194,6 +214,8 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds, setIsHD }) => 
         posts: itemIds,
         ...(tier === "Enterprise Tier" && { addUsername: watermark }),
         filename: filename,
+        ratio: ratio,
+        bitrate,
       })
       .then((res) => {
         // setProgress(75);
@@ -205,7 +227,7 @@ const ExportSettings = ({ item, intervall, videoo, keys, itemIds, setIsHD }) => 
       })
       .catch((err) => {
         console.log("transcoding err is", err);
-        setLoader(false);
+        // setLoader(false);
         setProgress(0);
         setLoading(false);
         setDisableExportButton(false);
