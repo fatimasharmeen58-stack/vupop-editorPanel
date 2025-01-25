@@ -255,13 +255,6 @@ const LocationPopup = ({
         <h1 className="text-2xl font-semibold mb-4">Search Location</h1>
 
         <div className="relative">
-          {/* <input
-            type="text"
-            value={searchValue}
-            onChange={handleInputChange}
-            placeholder="Type a location..."
-            className="p-4 border rounded-full w-full mb-4 bg-secondary"
-          /> */}
           <SearchFieldWithFilter
             searchValue={searchValue}
             handleSearchChange={handleSearchChange}
@@ -388,6 +381,22 @@ const LocationPopup = ({
             {coordinates && <Marker position={coordinates} />}
           </GoogleMap>
           {error && <div className="text-red-500">Error: {error}</div>}
+        </div>
+
+        {/* New Done Button */}
+        <div className="mt-4 flex justify-center">
+          <button
+            onClick={() => {
+              if (currentLocation) {
+                handleLocation(currentLocation);
+                toggleMapPopup();
+              }
+            }}
+            className="bg-primary text-black px-6 py-2 rounded-lg hover:bg-opacity-80 transition-colors"
+            disabled={!currentLocation}
+          >
+            Done
+          </button>
         </div>
       </div>
     </div>

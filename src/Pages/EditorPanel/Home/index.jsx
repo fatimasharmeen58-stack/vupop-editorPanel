@@ -47,6 +47,7 @@ function Home() {
   const filterStateRef = useRef({});
   const queryStringRef = useRef("");
   const isFirstRender = useRef(true);
+  const isNavigatedBack = useRef(false);
 
   const toggleBulkDownload = () => {
     setShowDownloads(true);
@@ -143,6 +144,7 @@ function Home() {
   };
 
   const getFilteredVideo = async (params) => {
+    if (loading) return;
     setLoading(true);
     const queryString = new URLSearchParams(params).toString();
     const newArea = area[0] || false;
@@ -150,10 +152,15 @@ function Home() {
     const dateValue = timeRange?.date || false;
     const hasZoomLevelChanged = zoomLevelRef.current !== zoomLevel;
     const hasQueryStringChanged = queryStringRef.current !== queryString;
-    if (hasZoomLevelChanged || hasQueryStringChanged) {
+    if (
+      hasZoomLevelChanged ||
+      hasQueryStringChanged ||
+      isNavigatedBack.current
+    ) {
       setVideos([]);
       zoomLevelRef.current = zoomLevel;
       queryStringRef.current = queryString;
+      isNavigatedBack.current = false;
     }
 
     try {
@@ -304,6 +311,13 @@ function Home() {
       handleZoomChange();
     }
   }, [pages]);
+
+  useEffect(() => {
+    return () => {
+      setPages(1);
+      isNavigatedBack.current = true;
+    };
+  }, []);
 
   const handleCancelClick = () => {
     setSelectedVideos([]);
