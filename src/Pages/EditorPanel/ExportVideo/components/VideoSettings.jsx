@@ -35,7 +35,7 @@ const VideoSettings = ({
   const [mention, setMention] = useState([]);
   const [views, setViews] = useState(0);
 
-  // console.log(video);
+  // console.log(interval);
 
   useEffect(() => {
     const getVideoData = async () => {
@@ -94,6 +94,8 @@ const VideoSettings = ({
   const handleZoomChange = (event) => {
     setZoom(event.target.value);
   };
+
+  // console.log(video);
 
   return (
     <>
@@ -248,13 +250,13 @@ const VideoSettings = ({
                       onClick={() => setVideoRatio("portrait")}
                     />
                   </div>
-                  <div className="cursor-pointer">
+                  {/* <div className="cursor-pointer">
                     <img
                       src="/icons/default.svg"
                       alt="default"
                       onClick={() => setVideoRatio("default")}
                     />
-                  </div>
+                  </div> */}
                   <div className="cursor-pointer">
                     <img
                       src="/icons/landscape.svg"

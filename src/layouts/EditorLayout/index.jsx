@@ -26,6 +26,7 @@ const EditorLayout = () => {
   const [tag, setTag] = useState("");
   const [loading, setLoading] = useState(true);
   const [loader, setLoader] = useState(false);
+  const [vidLoading, setVidLoading] = useState(false);
 
   useEffect(() => {
     const getKey = async () => {
@@ -154,6 +155,7 @@ const EditorLayout = () => {
               setTimeRange={setTimeRange}
               setProximity={setProximity}
               setRating={setRating}
+              vidLoading={vidLoading}
             />
 
             <div className="text-white pb-10 pt-7">
@@ -167,6 +169,8 @@ const EditorLayout = () => {
                   faceCam,
                   proximity,
                   rating,
+                  vidLoading,
+                  setVidLoading,
                 ]}
               />
             </div>

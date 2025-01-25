@@ -16,7 +16,7 @@ const ExportBulkVideos = () => {
   const [keys, setKeys] = useState([]);
   const [landscapeVideos, setLandscapeVideos] = useState([]);
   const [videoRatios, setVideoRatios] = useState(
-    Array(items.length).fill("default")
+    Array(items.length).fill("portrait")
   );
   const [intervals, setIntervals] = useState(
     Array(items.length).fill({ start: 0, end: 0 })
@@ -119,7 +119,7 @@ const ExportBulkVideos = () => {
   ]);
 
   useEffect(() => {
-    setVideos(preSignedVideos);
+    setVideos(preSignedPortraitVideos);
     setKeys(items?.map((item) => item.video));
     setItemIds(items?.map((item) => item._id));
   }, [items, preSignedVideos]);

@@ -234,13 +234,13 @@ const VideoSettings = ({
                       onClick={() => setVideoRatio("portrait")}
                     />
                   </div>
-                  <div className="cursor-pointer">
+                  {/* <div className="cursor-pointer">
                     <img
                       src="/icons/default.svg"
                       alt="default"
                       onClick={() => setVideoRatio("default")}
                     />
-                  </div>
+                  </div> */}
                   <div className="cursor-pointer">
                     <img
                       src="/icons/landscape.svg"

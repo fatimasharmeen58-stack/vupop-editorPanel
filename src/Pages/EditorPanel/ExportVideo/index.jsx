@@ -17,7 +17,7 @@ const ExportVideo = () => {
   const [key, setKey] = useState("");
   const [portraitVideo, setPortraitVideo] = useState(null);
   const [landscapeVideo, setLandscapeVideo] = useState(null);
-  const [videoRatio, setVideoRatio] = useState("default");
+  const [videoRatio, setVideoRatio] = useState("portrait");
   const [interval, setInterval] = useState({
     start: 0,
     end: 0,
@@ -31,7 +31,7 @@ const ExportVideo = () => {
   const [itemId, setItemId] = useState();
   const [isHD, setIsHD] = useState(false);
 
-  console.log(item);
+  // console.log(interval);
 
   useEffect(() => {
     const getPreSignedVideo = async () => {
@@ -87,7 +87,7 @@ const ExportVideo = () => {
   }, [videoRatio, rotation, isHD]);
 
   useEffect(() => {
-    setVideo(preSignedVideo);
+    setVideo(preSignedPortraitVideo);
     setKey(item?.video);
     setItemId(item?._id);
   }, [preSignedVideo, item]);

@@ -30,6 +30,7 @@ const MenuBar = ({
   setFaceCam,
   setProximity,
   setRating,
+  vidLoading,
 }) => {
   const [id] = useState(localStorage.getItem("editorId"));
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -305,69 +306,79 @@ const MenuBar = ({
     getmetadata();
   }, []);
   return (
-    <nav
-      ref={navRef}
-      className="bg-black p-4 flex flex-row items-stretch justify-center text-yellow-400 gap-1 -z-10"
-    >
-      <Locations
-        isOpen={openDropdown === "Location"}
-        toggleDropdown={() => toggleDropdown("Location")}
-        state={filters.locations}
-        handleLocation={handleLocation}
-        removeLocation={removeLocation}
-        removeAllLocations={removeAllLocations}
-        searchValue={searchLocationValue}
-        setSearchValue={setSearchLocationValue}
-        locationRange={locationRange}
-        setLocationRange={setLocationRange}
-        metadata={metadata?.uniqueAreas}
-        setProximity={setProximity}
-        suggestion={suggestions}
-        handleInputChange={handleInputChange}
-        location={location}
-        setSuggestion={setSuggestions}
-        setLocation={setLocation}
-        showSuggestions={showSuggestions}
-        setShowSuggestions={setShowSuggestions}
-      />
-      {/* <FaceCam toggleFaceCam={toggleFaceCam} state={filters.faceCam} /> */}
-      <Rating
-        handleRating={handleRating}
-        isOpen={openDropdown === "Rating"}
-        toggleDropdown={() => toggleDropdown("Rating")}
-        state={filters.rating}
-      />
-      <Hashtags
-        isOpen={openDropdown === "Hashtags"}
-        toggleDropdown={() => toggleDropdown("Hashtags")}
-        state={filters.hashTags}
-        handleHashtag={handleHashtag}
-        searchValue={searchHashtagValue}
-        setSearchValue={setSearchHashtagValue}
-        removeHashTag={removeHashTag}
-        removeAllHashTags={removeAllHashTags}
-        metadata={metadata?.uniqueTags}
-      />
-      <TimeRange
-        isOpen={openDropdown === "TimeRange"}
-        toggleDropdown={() => toggleDropdown("TimeRange")}
-        state={filters.timeRange}
-        removeTimeRange={removeTimeRange}
-        updateDateRange={updateDateRange}
-        updateTimeRange={updateTimeRange}
-      />
-      <UserName
-        isOpen={openDropdown === "UserName"}
-        toggleDropdown={() => toggleDropdown("UserName")}
-        state={filters.userName}
-        handleUserName={handleUserName}
-        searchValue={searchUserNameValue}
-        setSearchValue={setSearchUserNameValue}
-        removeUserName={removeUserName}
-        metadata={metadata?.usernames}
-      />
-      <Mentions toggle={toggleMentions} state={filters.mentions} />
-    </nav>
+    <div className="relative">
+      {/* Invisible Overlay */}
+      {vidLoading && (
+        <div
+          className="absolute top-0 left-0 w-full h-full bg-transparent z-50"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Nav Bar */}
+      <nav
+        ref={navRef}
+        className="bg-black p-4 flex flex-row items-stretch justify-center text-yellow-400 gap-1 -z-10"
+      >
+        <Locations
+          isOpen={openDropdown === "Location"}
+          toggleDropdown={() => toggleDropdown("Location")}
+          state={filters.locations}
+          handleLocation={handleLocation}
+          removeLocation={removeLocation}
+          removeAllLocations={removeAllLocations}
+          searchValue={searchLocationValue}
+          setSearchValue={setSearchLocationValue}
+          locationRange={locationRange}
+          setLocationRange={setLocationRange}
+          metadata={metadata?.uniqueAreas}
+          setProximity={setProximity}
+          suggestion={suggestions}
+          handleInputChange={handleInputChange}
+          location={location}
+          setSuggestion={setSuggestions}
+          setLocation={setLocation}
+          showSuggestions={showSuggestions}
+          setShowSuggestions={setShowSuggestions}
+        />
+        <Rating
+          handleRating={handleRating}
+          isOpen={openDropdown === "Rating"}
+          toggleDropdown={() => toggleDropdown("Rating")}
+          state={filters.rating}
+        />
+        <Hashtags
+          isOpen={openDropdown === "Hashtags"}
+          toggleDropdown={() => toggleDropdown("Hashtags")}
+          state={filters.hashTags}
+          handleHashtag={handleHashtag}
+          searchValue={searchHashtagValue}
+          setSearchValue={setSearchHashtagValue}
+          removeHashTag={removeHashTag}
+          removeAllHashTags={removeAllHashTags}
+          metadata={metadata?.uniqueTags}
+        />
+        <TimeRange
+          isOpen={openDropdown === "TimeRange"}
+          toggleDropdown={() => toggleDropdown("TimeRange")}
+          state={filters.timeRange}
+          removeTimeRange={removeTimeRange}
+          updateDateRange={updateDateRange}
+          updateTimeRange={updateTimeRange}
+        />
+        <UserName
+          isOpen={openDropdown === "UserName"}
+          toggleDropdown={() => toggleDropdown("UserName")}
+          state={filters.userName}
+          handleUserName={handleUserName}
+          searchValue={searchUserNameValue}
+          setSearchValue={setSearchUserNameValue}
+          removeUserName={removeUserName}
+          metadata={metadata?.usernames}
+        />
+        <Mentions toggle={toggleMentions} state={filters.mentions} />
+      </nav>
+    </div>
   );
 };
 

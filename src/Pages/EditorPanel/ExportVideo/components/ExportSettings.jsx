@@ -43,8 +43,9 @@ const ExportSettings = ({
   const [isUHD, setIsUHD] = useState(false);
   const [bitrate, setBitrate] = useState("");
 
-  console.log(isUHD, bitrate);
+  // console.log(isUHD, bitrate);
   // console.log(videoRatio);
+  // console.log(intervall);
 
   const toggleSwitch = () => {
     setIsUHD((prev) => !prev);
@@ -153,8 +154,8 @@ const ExportSettings = ({
     setLink("");
     setProgress(1);
     let start = intervall.start;
-    let durationn = intervall.end.toFixed(1);
-    let end = durationn - start;
+    // let durationn = intervall.end.toFixed(1);
+    let end = intervall.end;
     let interval = 3000;
 
     const intervalId = setInterval(() => {
@@ -359,7 +360,7 @@ const ExportSettings = ({
   };
 
   // console.log(selectedFormat);
-  console.log(selectedCode);
+  // console.log(selectedCode);
 
   return (
     <div className="p-4 font-League_Spartan text-white">

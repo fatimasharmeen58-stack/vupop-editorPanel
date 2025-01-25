@@ -6,8 +6,8 @@ export default function Trimmer({ duration, setInterval }) {
   const [value, setValue] = React.useState([0, duration]);
 
   React.useEffect(() => {
-    setValue([0, duration])
-  }, [duration])
+    setValue([0, duration]);
+  }, [duration]);
 
   const formatTime = (timeInSeconds) => {
     const minutes = Math.floor(timeInSeconds / 60);
@@ -28,9 +28,10 @@ export default function Trimmer({ duration, setInterval }) {
           min={0}
           max={duration}
           step={1}
-          onChangeCommitted={(event, newValue) =>
-            setInterval({ start: newValue[0], end: newValue[1] })
-          }
+          onChangeCommitted={(event, newValue) => {
+            // console.log("New Value:", newValue);
+            setInterval({ start: newValue[0], end: newValue[1] });
+          }}
           getAriaLabel={() => "Temperature range"}
           valueLabelDisplay="auto"
           getAriaValueText={(value) => formatTime(value)}

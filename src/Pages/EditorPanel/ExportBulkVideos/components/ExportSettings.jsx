@@ -46,7 +46,7 @@ const ExportSettings = ({
   const [isUHD, setIsUHD] = useState(false);
   const [bitrate, setBitrate] = useState("");
 
-  console.log(isUHD, bitrate);
+  // console.log(isUHD, bitrate);
   // console.log(videoRatios);
 
   const toggleSwitch = () => {
@@ -213,7 +213,7 @@ const ExportSettings = ({
         editor: id,
         posts: itemIds,
         ...(tier === "Enterprise Tier" && { addUsername: watermark }),
-        filename: filename,
+        // filename: filename,
         ratio: ratio,
         bitrate,
       })
@@ -323,7 +323,7 @@ const ExportSettings = ({
     const hours = String(datee.getHours()).padStart(2, "0");
     const minutes = String(datee.getMinutes()).padStart(2, "0");
 
-    const totalFiles = keys.length; // Total files to download
+    const totalFiles = keys.length;
     let downloadedFiles = 0;
 
     // Set up progress animation
@@ -337,8 +337,8 @@ const ExportSettings = ({
         }
       });
     }, 6000 / 90);
+    console.log(keys);
 
-    // Download each file in parallel
     await Promise.all(
       keys.map(async (key, index) => {
         let attempt = 0;
@@ -348,6 +348,7 @@ const ExportSettings = ({
 
         // Get presigned URL for the current file
         const presignedUrl = await getPreSignedVideo(key);
+        console.log("presigned url is", presignedUrl);
         if (!presignedUrl) {
           toast.error(`Failed to get presigned URL for file ${index + 1}`);
           return;

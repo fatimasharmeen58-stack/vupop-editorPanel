@@ -11,8 +11,18 @@ import Loading from "../../../loader/loader";
 import { VideosContext } from "../../../Context/VideosContext";
 
 function Home() {
-  const [area, username, mention, tags, timeRange, faceCam, proximity, rating] =
-    useOutletContext();
+  const [
+    area,
+    username,
+    mention,
+    tags,
+    timeRange,
+    faceCam,
+    proximity,
+    rating,
+    vidLoading,
+    setVidLoading,
+  ] = useOutletContext();
   const {
     postItems,
     setPostItems,
@@ -144,8 +154,8 @@ function Home() {
   };
 
   const getFilteredVideo = async (params) => {
-    if (loading) return;
-    setLoading(true);
+    if (vidLoading) return;
+    setVidLoading(true);
     const queryString = new URLSearchParams(params).toString();
     const newArea = area[0] || false;
     const timeValue = timeRange?.time || false;
@@ -200,7 +210,7 @@ function Home() {
     } catch (err) {
       console.error("Error fetching videos:", err);
     } finally {
-      setLoading(false);
+      setVidLoading(false);
     }
   };
 
@@ -213,7 +223,7 @@ function Home() {
   const handleIntersection = useCallback(
     (entries) => {
       const [entry] = entries;
-      if (entry.isIntersecting && !loading && pages < totalPages) {
+      if (entry.isIntersecting && !vidLoading && pages < totalPages) {
         const lastVisibleIndex = Number(entry.target.dataset.id);
         // console.log("Intersected index:", lastVisibleIndex);
         if (lastVisibleIndex >= videos.length - 5) {
@@ -221,7 +231,7 @@ function Home() {
         }
       }
     },
-    [loading, pages, totalPages, videos]
+    [vidLoading, pages, totalPages, videos]
   );
 
   useEffect(() => {
@@ -337,7 +347,7 @@ function Home() {
           <div className="space-y-2 md:pl-8">
             <p className="text-[12px] text-gray-400">Working on</p>
             <div className="flex flex-row items-center space-x-2">
-              {!loading ? (
+              {!vidLoading ? (
                 <img
                   src={managerLogo}
                   className="w-12 h-12 object-cover rounded-full"
@@ -368,7 +378,7 @@ function Home() {
           {tier !== "Social Tier" && (
             <button
               onClick={toggleBulkDownload}
-              disabled={loading}
+              disabled={vidLoading}
               className="items-center flex p-2 rounded-lg font-semibold border border-primary text-primary hover:bg-primary hover:text-black"
             >
               <FaDownload className="mr-2" />
@@ -380,19 +390,19 @@ function Home() {
               zoomLevel={zoomLevel}
               setZoomLevel={setZoomLevel}
               setPages={setPages}
-              loading={loading}
+              loading={vidLoading}
             />
           </div>
         </div>
       </div>
-      {loading && pages === 1 ? (
+      {vidLoading && pages === 1 ? (
         <div className="w-full h-[80vh]">
           <Loading width="10%" />
         </div>
       ) : (
         <div className="w-full">
           <header className="px-4 w-full md:pt-10">
-            {videos?.length === 0 && !loading ? (
+            {videos?.length === 0 && !vidLoading ? (
               <p className="text-red-600 text-center font-bold">
                 No Posts Found
               </p>
@@ -400,7 +410,7 @@ function Home() {
               <Scroller
                 zoomLevel={zoomLevel}
                 items={videos}
-                loading={loading}
+                loading={vidLoading}
                 bulkDownloadMode={bulkDownloadMode}
                 handleVideoSelection={handleVideoSelection}
                 selectedVideos={selectedVideos}
