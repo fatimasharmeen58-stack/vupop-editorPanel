@@ -34,6 +34,8 @@ function Home() {
     setPages,
     videos,
     setVideos,
+    filterApplied,
+    setFilterApplied,
   } = useContext(VideosContext);
   const {
     managerName,
@@ -174,6 +176,7 @@ function Home() {
     }
 
     try {
+      setFilterApplied(false);
       const res = await axios.get(
         `/post/searchPostt/?editor=${editorId}&${queryString}&username=${username}&date[0]=${
           dateValue ? dateValue[0] : ""
@@ -403,9 +406,11 @@ function Home() {
         <div className="w-full">
           <header className="px-4 w-full md:pt-10">
             {videos?.length === 0 && !vidLoading ? (
-              <p className="text-red-600 text-center font-bold">
-                No Posts Found
-              </p>
+              !filterApplied && (
+                <p className="text-red-600 text-center font-bold">
+                  No Posts Found
+                </p>
+              )
             ) : (
               <Scroller
                 zoomLevel={zoomLevel}

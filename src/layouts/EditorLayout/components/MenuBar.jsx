@@ -45,7 +45,7 @@ const MenuBar = ({
   const [suggestions, setSuggestions] = useState([]);
   const [latitude, setLat] = useState(null);
   const [longitude, setLng] = useState(null);
-  const { setPages, setVideos } = useContext(VideosContext);
+  const { setPages, setVideos, setFilterApplied } = useContext(VideosContext);
   const [filters, setFilters] = useState({
     faceCam: false,
     rating: 0,
@@ -201,6 +201,7 @@ const MenuBar = ({
 
   // Mentions methods
   const toggleMentions = () => {
+    setFilterApplied(true);
     setFilters({ ...filters, mentions: !filters.mentions });
     setPages(1);
     setVideos([]);
@@ -208,6 +209,7 @@ const MenuBar = ({
 
   // Rating methods
   const handleRating = (rating) => {
+    setFilterApplied(true);
     setPages(1);
     setVideos([]);
     setFilters({ ...filters, rating });
@@ -215,6 +217,7 @@ const MenuBar = ({
 
   // Location methods
   const handleLocation = (location) => {
+    setFilterApplied(true);
     setPages(1);
     setVideos([]);
     setFilters({ ...filters, locations: [location, ...filters.locations] });
@@ -222,6 +225,7 @@ const MenuBar = ({
   };
 
   const removeLocation = (location) => {
+    setFilterApplied(true);
     setPages(1);
     setVideos([]);
     setFilters({
@@ -231,6 +235,7 @@ const MenuBar = ({
   };
 
   const removeAllLocations = () => {
+    setFilterApplied(true);
     setPages(1);
     setVideos([]);
     setFilters({ ...filters, locations: [] });
@@ -238,6 +243,7 @@ const MenuBar = ({
 
   // Hashtag methods
   const handleHashtag = (hashtag) => {
+    setFilterApplied(true);
     setPages(1);
     setVideos([]);
     setFilters({ ...filters, hashTags: [hashtag, ...filters.hashTags] });
@@ -246,6 +252,7 @@ const MenuBar = ({
   };
 
   const removeHashTag = (hashtag) => {
+    setFilterApplied(true);
     setPages(1);
     setVideos([]);
     setFilters({
@@ -255,6 +262,7 @@ const MenuBar = ({
   };
 
   const removeAllHashTags = () => {
+    setFilterApplied(true);
     setFilters({ ...filters, hashTags: [] });
     setPages(1);
     setVideos([]);
@@ -262,12 +270,14 @@ const MenuBar = ({
 
   // UserName methods
   const handleUserName = (userName) => {
+    setFilterApplied(true);
     setFilters({ ...filters, userName });
     setPages(1);
     setVideos([]);
   };
 
   const removeUserName = () => {
+    setFilterApplied(true);
     setFilters({ ...filters, userName: "" });
     setPages(1);
     setVideos([]);
@@ -275,16 +285,19 @@ const MenuBar = ({
 
   // TimeRange methods
   const removeTimeRange = () => {
+    setFilterApplied(true);
     setFilters({ ...filters, timeRange: { date: ["", ""], time: ["", ""] } });
     setPages(1);
   };
 
   const updateDateRange = (date) => {
+    setFilterApplied(true);
     setFilters({ ...filters, timeRange: { ...filters.timeRange, date } });
     setPages(1);
   };
 
   const updateTimeRange = (time) => {
+    setFilterApplied(true);
     setFilters({ ...filters, timeRange: { ...filters.timeRange, time } });
     setPages(1);
   };

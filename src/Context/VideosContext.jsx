@@ -1,3 +1,4 @@
+import { set } from "lodash";
 import React, { createContext, useState } from "react";
 
 export const VideosContext = createContext();
@@ -9,6 +10,7 @@ export const VideosProvider = ({ children }) => {
   const [queryParams, setQueryParams] = useState({});
   const [pages, setPages] = useState(1);
   const [videos, setVideos] = useState(null);
+  const [filterApplied, setFilterApplied] = useState(false);
 
   return (
     <VideosContext.Provider
@@ -25,6 +27,8 @@ export const VideosProvider = ({ children }) => {
         setPages,
         videos,
         setVideos,
+        filterApplied,
+        setFilterApplied,
       }}
     >
       {children}
