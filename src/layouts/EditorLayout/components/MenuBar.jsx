@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, useContext } from "react";
 
 import { useParams } from "react-router-dom";
 import FaceCam from "./filters/FaceCam";
@@ -10,6 +10,7 @@ import Mentions from "./filters/Mentions";
 import TimeRange from "./filters/TimeRange";
 import axios from "../../../axios";
 
+import { VideosContext } from "../../../Context/VideosContext";
 const debounce = (func, delay) => {
   let timer;
   return (...args) => {
@@ -43,6 +44,7 @@ const MenuBar = ({
   const [suggestions, setSuggestions] = useState([]);
   const [latitude, setLat] = useState(null);
   const [longitude, setLng] = useState(null);
+  const { setPages, setVideos } = useContext(VideosContext);
   const [filters, setFilters] = useState({
     faceCam: false,
     rating: 0,
@@ -199,20 +201,28 @@ const MenuBar = ({
   // Mentions methods
   const toggleMentions = () => {
     setFilters({ ...filters, mentions: !filters.mentions });
+    setPages(1);
+    setVideos([]);
   };
 
   // Rating methods
   const handleRating = (rating) => {
+    setPages(1);
+    setVideos([]);
     setFilters({ ...filters, rating });
   };
 
   // Location methods
   const handleLocation = (location) => {
+    setPages(1);
+    setVideos([]);
     setFilters({ ...filters, locations: [location, ...filters.locations] });
     setSearchLocationValue("");
   };
 
   const removeLocation = (location) => {
+    setPages(1);
+    setVideos([]);
     setFilters({
       ...filters,
       locations: filters.locations.filter((loc) => loc !== location),
@@ -220,17 +230,23 @@ const MenuBar = ({
   };
 
   const removeAllLocations = () => {
+    setPages(1);
+    setVideos([]);
     setFilters({ ...filters, locations: [] });
   };
 
   // Hashtag methods
   const handleHashtag = (hashtag) => {
+    setPages(1);
+    setVideos([]);
     setFilters({ ...filters, hashTags: [hashtag, ...filters.hashTags] });
     // setSearchHashtagValue("");
     setTags(false);
   };
 
   const removeHashTag = (hashtag) => {
+    setPages(1);
+    setVideos([]);
     setFilters({
       ...filters,
       hashTags: filters.hashTags.filter((tag) => tag !== hashtag),
@@ -239,28 +255,37 @@ const MenuBar = ({
 
   const removeAllHashTags = () => {
     setFilters({ ...filters, hashTags: [] });
+    setPages(1);
+    setVideos([]);
   };
 
   // UserName methods
   const handleUserName = (userName) => {
     setFilters({ ...filters, userName });
+    setPages(1);
+    setVideos([]);
   };
 
   const removeUserName = () => {
     setFilters({ ...filters, userName: "" });
+    setPages(1);
+    setVideos([]);
   };
 
   // TimeRange methods
   const removeTimeRange = () => {
     setFilters({ ...filters, timeRange: { date: ["", ""], time: ["", ""] } });
+    setPages(1);
   };
 
   const updateDateRange = (date) => {
     setFilters({ ...filters, timeRange: { ...filters.timeRange, date } });
+    setPages(1);
   };
 
   const updateTimeRange = (time) => {
     setFilters({ ...filters, timeRange: { ...filters.timeRange, time } });
+    setPages(1);
   };
 
   useEffect(() => {
@@ -279,9 +304,6 @@ const MenuBar = ({
     };
     getmetadata();
   }, []);
-
-  // console.log("metadata is", metadata);
-
   return (
     <nav
       ref={navRef}
@@ -298,7 +320,7 @@ const MenuBar = ({
         setSearchValue={setSearchLocationValue}
         locationRange={locationRange}
         setLocationRange={setLocationRange}
-        metadata={metadata?.uniqueAreas || []}
+        metadata={metadata?.uniqueAreas}
         setProximity={setProximity}
         suggestion={suggestions}
         handleInputChange={handleInputChange}

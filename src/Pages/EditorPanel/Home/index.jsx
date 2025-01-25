@@ -13,8 +13,18 @@ import { VideosContext } from "../../../Context/VideosContext";
 function Home() {
   const [area, username, mention, tags, timeRange, faceCam, proximity, rating] =
     useOutletContext();
-  const { postItems, setPostItems, pageNum, setPageNum, zoom, setZoom } =
-    useContext(VideosContext);
+  const {
+    postItems,
+    setPostItems,
+    pageNum,
+    setPageNum,
+    zoom,
+    setZoom,
+    pages,
+    setPages,
+    videos,
+    setVideos,
+  } = useContext(VideosContext);
   const {
     managerName,
     setManagerName,
@@ -24,14 +34,12 @@ function Home() {
     setTier,
   } = useEditors();
   const editorId = localStorage.getItem("editorId");
-  const [videos, setVideos] = useState(null);
   const [zoomLevel, setZoomLevel] = useState(1.75);
   const [loading, setLoading] = useState(false);
   const [bulkDownloadMode, setBulkDownloadMode] = useState(false);
   const [selectedVideos, setSelectedVideos] = useState([]);
   const [showDownloads, setShowDownloads] = useState(false);
   const [limit, setLimit] = useState(5);
-  const [pages, setPages] = useState(1);
   const [totalPages, setTotalPages] = useState();
   const navigate = useNavigate();
   const observerRef = useRef(null);
@@ -166,11 +174,11 @@ function Home() {
           page: pages,
         })) || [];
 
-      if (!hasZoomLevelChanged && !hasQueryStringChanged) {
-        setVideos((prevVideos) => [...prevVideos, ...newVideos]);
-      } else {
-        setVideos(newVideos);
-      }
+      setVideos((prevVideos) =>
+        hasZoomLevelChanged || hasQueryStringChanged
+          ? newVideos
+          : [...prevVideos, ...newVideos]
+      );
       setManagerName(res?.data?.data?.managerDetails?.name);
       setManagerLogo(res?.data?.data?.managerDetails?.logo);
       localStorage.setItem(
@@ -269,17 +277,15 @@ function Home() {
       return;
     }
 
-    if (filtersChanged) {
+    if (filtersChanged || hasZoomLevelChanged) {
       setPages(1);
-    }
-
-    if (hasZoomLevelChanged || filtersChanged) {
       setVideos([]);
-      zoomLevelRef.current = zoomLevel;
       filterStateRef.current = filters;
+      zoomLevelRef.current = zoomLevel;
+      handleZoomChange();
     }
 
-    handleZoomChange();
+    // handleZoomChange();
   }, [
     username,
     mention,
@@ -293,12 +299,20 @@ function Home() {
     pages,
   ]);
 
+  useEffect(() => {
+    if (!isFirstRender.current && pages > 1) {
+      handleZoomChange();
+    }
+  }, [pages]);
+
   const handleCancelClick = () => {
     setSelectedVideos([]);
     setBulkDownloadMode(false);
     setShowDownloads(false);
   };
 
+  // console.log(videos);
+  // console.log(pages);
   // console.log(videos);
 
   //overflow-y-auto scrollbar-hide

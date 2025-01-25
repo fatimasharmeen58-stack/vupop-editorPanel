@@ -13,7 +13,7 @@ const Gallery = () => {
   };
 
   return (
-    <div>
+    <div className="max-w-full overflow-hidden">
       <div className="flex flex-row items-center justify-start">
         <button
           onClick={handleBack}

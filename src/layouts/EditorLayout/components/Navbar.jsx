@@ -48,7 +48,7 @@ const Navbar = () => {
                   ></path>
                 </svg>
               </button>
-              <Link to="/editor" className="flex px-3 ms-2 md:me-24">
+              <Link to="https://vupop.io" className="flex px-3 ms-2 md:me-24">
                 <img src="/images/Logo.svg" className="w-28" alt="" />
               </Link>
             </div>
