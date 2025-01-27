@@ -3,7 +3,7 @@ import "/src/styles/CalendarStyles.css";
 import { useState, useEffect } from "react";
 import Clock from "./Clock";
 
-const CustomDateTimePicker = ({ updateDateRange, updateTimeRange }) => {
+const CustomDateTimePicker = ({ updateDateRange, updateTimeRange, state }) => {
   const [value, setValue] = useState([
     new DateObject().subtract(8, "days"),
     new DateObject().subtract(4, "days"),
@@ -23,7 +23,7 @@ const CustomDateTimePicker = ({ updateDateRange, updateTimeRange }) => {
       updateTimeRange(time);
     }
 
-    console.log("Time Range: ", time);
+    // console.log("Time Range: ", time);
   };
 
   return (
@@ -38,11 +38,23 @@ const CustomDateTimePicker = ({ updateDateRange, updateTimeRange }) => {
         }}
         showOtherDays
         maxDate={new Date()}
+        // minDate={value[0]?.toDate()}
         range
-        value={value}
-        onChange={(dates) =>
-          setValue(dates.map((date) => new DateObject(date)))
+        value={
+          state.date[0] && state.date[1]
+            ? state.date.map((date) => new DateObject(date))
+            : value
         }
+        onChange={(dates) => {
+          const formattedDates = dates.map((date) => new DateObject(date));
+          setValue(formattedDates); // Update component state
+          if (formattedDates.length === 2) {
+            const formattedDateRange = formattedDates.map((date) =>
+              date.format("YYYY-MM-DD")
+            );
+            // updateDateRange(formattedDateRange); // Update parent state
+          }
+        }}
         rangeHover
         format="DD/MM/YYYY"
         highlightToday={false}

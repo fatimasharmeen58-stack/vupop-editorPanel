@@ -57,6 +57,7 @@ const TimeRange = ({
           className="absolute mt-1 bg-secondary text-primary rounded z-50 w-96 border border-[rgba(255,255,255,0.20)] overflow-auto"
         >
           <CustomDateTimePicker
+            state={state}
             updateDateRange={updateDateRange}
             updateTimeRange={updateTimeRange}
           />
