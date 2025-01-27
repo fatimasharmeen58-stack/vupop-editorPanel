@@ -4,7 +4,7 @@ import Slider from "@mui/material/Slider";
 
 export default function Trimmer({ duration, setInterval }) {
   const [value, setValue] = React.useState([0, duration]);
-
+  const minGap = 1;
   React.useEffect(() => {
     setValue([0, duration]);
   }, [duration]);
@@ -16,7 +16,9 @@ export default function Trimmer({ duration, setInterval }) {
   };
 
   const handleChange = (event, newValue) => {
-    setValue(newValue);
+    if (newValue[1] - newValue[0] >= minGap) {
+      setValue(newValue);
+    }
   };
 
   return (
@@ -29,7 +31,6 @@ export default function Trimmer({ duration, setInterval }) {
           max={duration}
           step={1}
           onChangeCommitted={(event, newValue) => {
-            // console.log("New Value:", newValue);
             setInterval({ start: newValue[0], end: newValue[1] });
           }}
           getAriaLabel={() => "Temperature range"}

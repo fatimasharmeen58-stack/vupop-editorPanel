@@ -47,6 +47,12 @@ const ExportSettings = ({
   // console.log(videoRatio);
   // console.log(intervall);
 
+  useEffect(() => {
+    if (selectedFormat === "Avd Dnx" && isUHD) {
+      setIsUHD(false);
+    }
+  }, [selectedFormat, isUHD]);
+
   const toggleSwitch = () => {
     setIsUHD((prev) => !prev);
   };

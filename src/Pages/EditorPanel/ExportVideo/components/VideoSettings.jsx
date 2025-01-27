@@ -42,6 +42,8 @@ const VideoSettings = ({
       await axios
         .get(`/post/postWithUserData/${item._id}`)
         .then((res) => {
+          console.log(res.data);
+
           setData(res?.data?.data?.posts);
           res?.data?.data?.posts?.views &&
             setViews(res?.data?.data?.posts?.views.length);
