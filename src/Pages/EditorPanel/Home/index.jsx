@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import { useEditors } from "../../../Context/EditorContext";
 import Loading from "../../../loader/loader";
 import { VideosContext } from "../../../Context/VideosContext";
+import CommunityChat from "/icons/community-chat.svg"
 
 function Home() {
   const [
@@ -53,6 +54,7 @@ function Home() {
   const [showDownloads, setShowDownloads] = useState(false);
   const [limit, setLimit] = useState(5);
   const [totalPages, setTotalPages] = useState();
+  const [showCommunityChat, setShowCommunityChat] = useState(false)
   const navigate = useNavigate();
   const observerRef = useRef(null);
   const zoomLevelRef = useRef(zoomLevel);
@@ -60,6 +62,11 @@ function Home() {
   const queryStringRef = useRef("");
   const isFirstRender = useRef(true);
   const isNavigatedBack = useRef(false);
+  
+
+  const toggleCommunityChat = () => {
+    setShowCommunityChat(true)
+  }
 
   const toggleBulkDownload = () => {
     setShowDownloads(true);
@@ -78,6 +85,12 @@ function Home() {
       }
     });
   };
+
+  useEffect(() => {
+    if(showCommunityChat == true){
+    navigate(`communityChat`);
+    }
+  }, [showCommunityChat])
 
   const downloadSelectedVideos = () => {
     if (selectedVideos?.length == 0) {
@@ -178,10 +191,8 @@ function Home() {
     try {
       setFilterApplied(false);
       const res = await axios.get(
-        `/post/searchPostt/?editor=${editorId}&${queryString}&username=${username}&date[0]=${
-          dateValue ? dateValue[0] : ""
-        }&date[1]=${dateValue ? dateValue[1] : ""}&time[0]=${
-          timeValue ? timeValue[0] : ""
+        `/post/searchPostt/?editor=${editorId}&${queryString}&username=${username}&date[0]=${dateValue ? dateValue[0] : ""
+        }&date[1]=${dateValue ? dateValue[1] : ""}&time[0]=${timeValue ? timeValue[0] : ""
         }&time[1]=${timeValue ? timeValue[1] : ""}&tags=${encodeURIComponent(
           tags
         )}&mention=${mention}&rating=${rating}&area[0]=${newArea}&proximity=${proximity}&limit=${limit}&page=${pages}`
@@ -398,6 +409,18 @@ function Home() {
           </div>
         </div>
       </div>
+      {/* community chats */}
+      <div className="flex justify-end pr-8">
+        <button
+          onClick={toggleCommunityChat}
+          disabled={vidLoading}
+          className="items-center flex p-2 rounded-lg font-semibold border border-primary text-black bg-primary hover:bg-black hover:text-primary"
+        >
+          Community
+          <img src="/icons/community-chat.svg" className="w-5 ml-2" alt="" />
+        </button>
+      </div>
+
       {vidLoading && pages === 1 ? (
         <div className="w-full h-[80vh]">
           <Loading width="10%" />

@@ -8,6 +8,8 @@ import Navbar from "../layouts/EditorLayout/components/Navbar";
 import MyContentLibrary from "../Pages/EditorPanel/MyContent/MyContent";
 import ExportBulkVideos from "../Pages/EditorPanel/ExportBulkVideos";
 import ExportVideoGallery from "../Pages/EditorPanel/MyContent/Gallery";
+import CommunityChat from "../Pages/EditorPanel/CommunityChat/AllChats/index"
+import Chat from "../Pages/EditorPanel/CommunityChat/AllChats/components/communityChat/index"
 import { useEffect } from "react";
 
 const RedirectToExternal = () => {
@@ -36,6 +38,24 @@ const router = createBrowserRouter([
             element: <Home />,
           },
         ],
+      },
+      {
+        path: "/editor/:id/communityChat",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <CommunityChat />
+          </div>
+        ),
+      },
+      {
+        path: "/editor/:id/communityChat/chat",
+        element: (
+          <div className="min-h-screen">
+            <Navbar />
+            <Chat />
+          </div>
+        ),
       },
       {
         path: "/editor/:id/myContentLibrary",
