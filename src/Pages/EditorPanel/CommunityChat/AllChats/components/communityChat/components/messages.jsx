@@ -8,91 +8,120 @@ const socket = io(import.meta.env.VITE_CHAT_URL);
 
 const Messages = ({ community, setMessageCount }) => {
   const [page, setPage] = useState(1);
-  const [limit] = useState(20);
+  const [limit] = useState(40);
   const [message, setMessage] = useState('');
   const [chats, setChats] = useState([]);
   const [hasMore, setHasMore] = useState(true);
   const chatContainerRef = useRef(null);
+  const lastMessageRef = useRef(null); // New ref for the last message
 
   const editorId = localStorage.getItem("editorId");
 
-  // Fetch messages
   useEffect(() => {
     const getMessages = async () => {
       try {
         const response = await axios.get(
           `communityChat/getMessages?communityId=${community}&userId=${editorId}&page=${page}&limit=${limit}`
         );
-
+  
         if (page === 1) {
           setChats(response.data.data.chats);
         } else {
           setChats((prevChats) => [...response.data.data.chats, ...prevChats]);
         }
-
+  
         setMessageCount(response.data.data.messageCount);
         setHasMore(response.data.data.chats.length === limit);
       } catch (err) {
         console.error("Error fetching messages:", err);
       }
     };
+  
     getMessages();
   }, [community, page, limit]);
+  
 
-  // Scroll to the bottom initially
-  useEffect(() => {
-    if (chatContainerRef.current && page === 1) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-    }
-  }, [chats, page]);
-
-  // Handle loading older messages on scroll
   const handleScroll = () => {
-    if (chatContainerRef.current.scrollTop === 0 && hasMore) {
-      const currentHeight = chatContainerRef.current.scrollHeight;
-      setPage((prevPage) => prevPage + 1);
+  if (chatContainerRef.current.scrollTop === 0 && hasMore) {
+    console.log("Scrolled to the top, loading more messages...");
 
-      // Maintain scroll position after loading more messages
-      setTimeout(() => {
-        if (chatContainerRef.current) {
-          chatContainerRef.current.scrollTop =
-            chatContainerRef.current.scrollHeight - currentHeight;
-        }
-      }, 100);
-    }
-  };
+    const previousHeight = chatContainerRef.current.scrollHeight;
 
-  // Send message
-  const sendMsg = () => {
-    if (message.trim()) {
-      const data = {
-        community,
-        senderId: editorId,
-        senderType: 'Editor',
-        message,
-      };
-      socket.emit("sendCommunityChat", data);
-      setMessage('');
-    }
-  };
-
-  // Listen for new messages
-  useEffect(() => {
-    socket.on("communityChats", (updatedChats) => {
-      setChats(updatedChats.chats);
-      setMessageCount(updatedChats.messageCount);
-
-      setTimeout(() => {
-        if (chatContainerRef.current) {
-          chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-        }
-      }, 0);
+    // Increment the page number
+    setPage((prevPage) => {
+      console.log(`Current page: ${prevPage}, loading page: ${prevPage + 1}`);
+      return prevPage + 1;
     });
 
-    return () => {
-      socket.off("communityChats");
+    // Wait for new messages to render and adjust scroll position
+    setTimeout(() => {
+      if (chatContainerRef.current) {
+        const newHeight = chatContainerRef.current.scrollHeight;
+        chatContainerRef.current.scrollTop = newHeight - previousHeight;
+      }
+    }, 100);
+  }
+};
+
+  
+
+  // Scroll to the bottom when chats change or new messages are added
+  // Scroll to the bottom when chats change or new messages are added
+useEffect(() => {
+  if (chatContainerRef.current) {
+    const isUserAtBottom =
+      chatContainerRef.current.scrollHeight - chatContainerRef.current.scrollTop ===
+      chatContainerRef.current.clientHeight;
+
+    // Scroll to the bottom only if the user is already at the bottom
+    if (isUserAtBottom) {
+      lastMessageRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+}, [chats]);
+
+
+const sendMsg = () => {
+  if (message.trim()) {
+    const newMessage = {
+      _id: Date.now(), // Use a unique temporary ID for now
+      community,
+      senderId: editorId,
+      senderType: 'Editor',
+      message,
+      date: new Date().toISOString(),
     };
-  }, []);
+
+    // Emit the message
+    socket.emit("sendCommunityChat", newMessage);
+
+    // Optimistically add the message to the chat list
+    setChats((prevChats) => [...prevChats, newMessage]);
+    setMessage('');
+  }
+};
+
+
+useEffect(() => {
+  socket.on("communityChats", (updatedChats) => {
+    setChats((prevChats) => {
+      // Filter out any messages that already exist in prevChats
+      const newMessages = updatedChats.chats.filter(
+        (newChat) => !prevChats.some((prevChat) => prevChat._id === newChat._id)
+      );
+
+      // Append only new messages
+      return [...prevChats, ...newMessages];
+    });
+
+    setMessageCount(updatedChats.messageCount);
+  });
+
+  return () => {
+    socket.off("communityChats");
+  };
+}, []);
+
 
   return (
     <div
@@ -105,7 +134,10 @@ const Messages = ({ community, setMessageCount }) => {
           chats
             .sort((a, b) => new Date(a.date) - new Date(b.date))
             .map((val, ind) => (
-              <div key={ind}>
+              <div
+                key={ind}
+                ref={ind === chats.length - 1 ? lastMessageRef : null} // Set ref to last message
+              >
                 {val.senderId === editorId ? (
                   <SentMessage data={val} />
                 ) : (
@@ -124,12 +156,18 @@ const Messages = ({ community, setMessageCount }) => {
           className="flex-grow bg-transparent outline-none text-white placeholder-gray-500 px-2"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault(); // Prevents a newline in the input
+              sendMsg();
+            }
+          }}
         />
         <button
-          className="ml-2 bg-yellow-500 p-2 rounded-full hover:bg-yellow-600"
+          className="ml-2 bg-primary p-2 rounded-lg hover:bg-primary"
           onClick={sendMsg}
         >
-          Send
+          <img src='/icons/send.svg' />
         </button>
       </div>
     </div>
