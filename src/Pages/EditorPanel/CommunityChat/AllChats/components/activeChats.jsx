@@ -4,6 +4,8 @@ import SearchField from './searchField';
 import SortField from './sortField';
 import Communities from "./communityList";
 
+import Loader from "../../../../../loader/loader";
+
 const ActiveChats = ({ editor, isAdded }) => {
   const [activeChats, setChats] = useState([]);
   const [noOfChats, setNoOfChats] = useState(0);
@@ -13,6 +15,8 @@ const ActiveChats = ({ editor, isAdded }) => {
   const [limit, setLimit] = useState(8);
   const [totalPages, setTotalPages] = useState(1);
   const [pageCache, setPageCache] = useState({}); // Cache for prefetched pages
+  
+  const [loading, setLoading] = useState(true);
 
   const buildCacheKey = (page, filterName, sortBy) => `${page}-${filterName}-${sortBy}`;
 
@@ -34,6 +38,7 @@ const ActiveChats = ({ editor, isAdded }) => {
           setChats(response.data.data);
           setNoOfChats(response.data.totalCommunities);
           setTotalPages(response.data.totalPages);
+          setLoading(false)
 
           // Cache the fetched page data
           setPageCache((prevCache) => ({
@@ -84,6 +89,12 @@ const ActiveChats = ({ editor, isAdded }) => {
   }, [currentPage, totalPages, activeSortBy, activeFilterName, limit, editor, pageCache]);
 
   return (
+    <>
+    {loading ? (
+        <div className=" min-h-screen p-4 py-60">
+          <Loader />
+        </div>
+      ) : (
     <div className="max-w-full overflow-hidden">
       <div className="flex flex-row justify-between my-4">
         <p className="text-white">Active Chats ({noOfChats})</p>
@@ -102,6 +113,8 @@ const ActiveChats = ({ editor, isAdded }) => {
       />
        </>)}
     </div>
+      )}
+      </>
   );
 };
 

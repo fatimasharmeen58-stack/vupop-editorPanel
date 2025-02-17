@@ -6,7 +6,7 @@ import { io } from 'socket.io-client';
 
 const socket = io(import.meta.env.VITE_CHAT_URL);
 
-const Messages = ({ community, setMessageCount }) => {
+const Messages = ({ community, setMessageCount, setLoading }) => {
   const [page, setPage] = useState(1);
   const [limit] = useState(40);
   const [message, setMessage] = useState('');

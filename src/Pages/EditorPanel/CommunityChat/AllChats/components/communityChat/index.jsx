@@ -5,17 +5,26 @@ import { useLocation } from "react-router-dom";
 import CommunityDetails from "./components/communityDetails"
 import Messages from "./components/messages"
 
+import Loader from "../../../../../../loader/loader";
+
 const index = () => {
   const navigate = useNavigate();
     const { state } = useLocation();
     const [messageCount, setMessageCount] = useState(0)
     const items = state ? state.item : [];
+    const [loading, setLoading] = useState(true);
   
     const handleBack = () => {
       navigate(-1, { replace: true });
     };
 
   return (
+    <>
+    {/* {loading ? (
+        <div className=" min-h-screen p-4 py-60">
+          <Loader />
+        </div>
+      ) : ( */}
     <div className="max-w-full overflow-hidden">
     <div className="flex flex-row items-center justify-start">
       <button
@@ -27,7 +36,7 @@ const index = () => {
     </div>
     <div className='flex'>
     <div style={{ flex: 2,  padding: '1rem' }}>
-    <Messages community={items._id} setMessageCount={setMessageCount} />
+    <Messages community={items._id} setMessageCount={setMessageCount} setLoading={setLoading} />
       </div>
 
       {/* Second Section - One-third */}
@@ -36,6 +45,8 @@ const index = () => {
       </div>
     </div>
     </div>
+      {/* )} */}
+      </>
   )
 }
 
