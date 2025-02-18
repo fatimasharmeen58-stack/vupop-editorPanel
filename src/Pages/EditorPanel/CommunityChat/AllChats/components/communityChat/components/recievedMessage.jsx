@@ -41,7 +41,7 @@ const RecievedMessage = ({ data }) => {
       </div>
 
       <div className="p-2 mb-2 ml-10 bg-[#1B1B1C] rounded-md inline-block max-w-[50%] break-words">
-        <p>{data.message}</p>
+        <p style={{ fontFamily: "Arial, sans-serif", textTransform: "none" }}>{data.message}</p>
       </div>
     </div>
   );

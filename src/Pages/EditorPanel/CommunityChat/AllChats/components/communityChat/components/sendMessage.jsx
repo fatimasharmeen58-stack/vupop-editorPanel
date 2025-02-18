@@ -33,7 +33,7 @@ const sendMessage = ({data}) => {
     <div className='flex justify-end items-center w-30 m4-3'>
   <p className='text-gray-500' >{formatTime(data.date)}</p>
         <div className='p-2 mb-2 m-2 bg-primary text-black rounded-md inline-block max-w-[50%] break-words'>
-            <p>{data.message}</p>
+            <p style={{ fontFamily: "Arial, sans-serif", textTransform: "none" }}>{data.message}</p>
         </div>
        
     </div>

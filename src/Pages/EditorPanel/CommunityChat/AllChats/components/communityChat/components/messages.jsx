@@ -227,7 +227,8 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
         <input
           type="text"
           placeholder="Type your message"
-          className="flex-grow bg-transparent outline-none text-white placeholder-gray-500 px-2"
+          style={{ fontFamily: "Arial, sans-serif", textTransform: "none" }}
+          className="flex-grow bg-transparent outline-none text-white placeholder-gray-500 px-2 "
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => {
