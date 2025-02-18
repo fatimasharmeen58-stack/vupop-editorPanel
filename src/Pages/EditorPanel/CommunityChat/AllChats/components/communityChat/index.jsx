@@ -36,7 +36,7 @@ const index = () => {
     </div>
     <div className='flex'>
     <div style={{ flex: 2,  padding: '1rem' }}>
-    <Messages community={items._id} setMessageCount={setMessageCount} setLoading={setLoading} />
+    <Messages data={items} community={items._id} setMessageCount={setMessageCount} setLoading={setLoading} />
       </div>
 
       {/* Second Section - One-third */}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import CommunityCard from './communityCard';
 
-const CommunityList = ({ communities, totalPages, setPages }) => {
+const CommunityList = ({ communities, totalPages, setPages, isActive }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageContent, setPageContent] = useState(communities);
   const [stableTotalPages, setStableTotalPages] = useState(totalPages);
@@ -52,7 +52,7 @@ const CommunityList = ({ communities, totalPages, setPages }) => {
         }`}
       >
         {pageContent.map((val, ind) => (
-          <CommunityCard key={ind} data={val} />
+          <CommunityCard key={ind} data={val} isActive={false} />
         ))}
       </div>
 

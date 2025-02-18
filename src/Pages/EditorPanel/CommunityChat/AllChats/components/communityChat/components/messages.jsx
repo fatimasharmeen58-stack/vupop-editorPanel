@@ -6,9 +6,11 @@ import { io } from 'socket.io-client';
 
 const socket = io(import.meta.env.VITE_CHAT_URL);
 
-const Messages = ({ community, setMessageCount, setLoading }) => {
+// console.log("socket", socket, import.meta.env.VITE_CHAT_URL)
+
+const Messages = ({ data, community, setMessageCount, setLoading }) => {
   const [page, setPage] = useState(1); // Current page being fetched
-  const [limit] = useState(30); // Messages per page
+  const [limit] = useState(20); // Messages per page
   const [message, setMessage] = useState('');
   const [chats, setChats] = useState([]);
   const [hasMore, setHasMore] = useState(true); // Track if there are more messages to load
@@ -18,7 +20,21 @@ const Messages = ({ community, setMessageCount, setLoading }) => {
   const innerChatContainerRef = useRef(null);
   const lastMessageRef = useRef(null);
 
+  const [isActive, setIsActive] = useState(true)
+
   const editorId = localStorage.getItem("editorId");
+
+  useEffect(() => {
+    console.log("data", data)
+    const now = new Date(); // Current date and time
+    const endTime = new Date(data.endTime); // Convert endTime to a Date object
+
+    if (endTime > now) {
+      setIsActive(false)
+    } else {
+      setIsActive(true)
+    }
+  }, [data])
 
   useEffect(() => {
     loadMessages(page); // Load initial messages
@@ -32,7 +48,21 @@ const Messages = ({ community, setMessageCount, setLoading }) => {
       );
 
       if (pageNumber === 1) {
-        setChats(response.data.data.chats);
+        if(chats.length > 0){
+
+        const sortedResponseChats = response.data.data.chats.sort((a, b) => a._id.localeCompare(b._id));
+        const sortedChats = chats.sort((a, b) => a._id.localeCompare(b._id));
+
+        console.log( sortedResponseChats, sortedChats)
+        if (JSON.stringify(sortedResponseChats) != JSON.stringify(sortedChats)) {
+          console.log("in chat");
+          setChats(response.data.data.chats);
+        }}
+        else{
+          setChats(response.data.data.chats);
+        }
+
+        // setChats(response.data.data.chats);
       } else {
         setChats((prevChats) => [...response.data.data.chats, ...prevChats]);
       }
@@ -46,15 +76,38 @@ const Messages = ({ community, setMessageCount, setLoading }) => {
     }
   };
 
+  // UseEffect to load messages every 15 seconds
+  useEffect(() => {
+    if (page == 1) {
+      if (innerChatContainerRef.current) {
+        const { scrollTop, scrollHeight, clientHeight } = innerChatContainerRef.current;
+
+        const intervalId = setInterval(() => {
+          if (scrollHeight - scrollTop === clientHeight) {
+            loadMessages(page); // Load messages every 15 seconds
+          }
+          // loadMessages(page); // Load messages every 15 seconds
+        }, 200); // 15 seconds
+
+        // Clean up the interval when the component unmounts or page changes
+        return () => {
+          clearInterval(intervalId);
+        };
+      }
+    }
+
+  }, []);
+
+
   const handleScroll = () => {
     if (innerChatContainerRef.current) {
       const { scrollTop, scrollHeight, clientHeight } = innerChatContainerRef.current;
-  
+
       // Check if scrolled to the top
       if (scrollTop === 0 && hasMore) {
         setPage((prevPage) => prevPage + 1); // Load more messages when scrolled to the top
       }
-  
+
       // Check if scrolled to the bottom
       if (scrollHeight - scrollTop === clientHeight) {
         setIsAtBottom(true);
@@ -92,6 +145,8 @@ const Messages = ({ community, setMessageCount, setLoading }) => {
         date: new Date().toISOString(),
       };
 
+      console.log("in send msg", newMessage);
+
       // Emit the message
       socket.emit("sendCommunityChat", newMessage);
 
@@ -101,22 +156,34 @@ const Messages = ({ community, setMessageCount, setLoading }) => {
     }
   };
 
+
+
+
   useEffect(() => {
-    socket.on("communityChats", (updatedChats) => {
+    console.log("in use effect")
+    socket.emit('sendChat', () => {
+      console.log('Socket connected:', socket.id);
+    });
+
+
+    socket.on('communityChats', (updatedChats) => {
+      console.log('Received communityChats:', updatedChats);
       setChats((prevChats) => {
         const newMessages = updatedChats.chats.filter(
           (newChat) => !prevChats.some((prevChat) => prevChat._id === newChat._id)
         );
         return [...prevChats, ...newMessages];
       });
-
       setMessageCount(updatedChats.messageCount);
     });
 
     return () => {
-      socket.off("communityChats");
+      // Clean up listeners to avoid memory leaks
+      socket.off('communityChats');
+      socket.off('connect');
     };
-  }, []);
+  }, [data]);
+
 
   return (
     <div
@@ -155,6 +222,7 @@ const Messages = ({ community, setMessageCount, setLoading }) => {
               sendMsg();
             }
           }}
+          disabled={isActive}
         />
         <button
           className="ml-2 bg-primary p-2 rounded-lg hover:bg-primary"

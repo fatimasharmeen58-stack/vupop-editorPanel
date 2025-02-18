@@ -84,7 +84,7 @@ const CommunityDetails = ({ data, messageCount }) => {
                                 alt="Flash"
                                 className="w-5 h-5 object-cover"
                             />
-                            <span className="ml-2 text-white font-bold">{data.messageCount}</span>
+                            <span className="ml-2 text-white font-bold">{messageCount}</span>
                         </div>
                     </div>
 

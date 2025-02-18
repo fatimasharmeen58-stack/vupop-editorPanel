@@ -353,6 +353,8 @@ function Home() {
   // console.log(pages);
   // console.log(videos);
 
+  // useEffect(() => {console.log("pages", pages  , "totalpages", totalPages)}, [pages])
+
   //overflow-y-auto scrollbar-hide
   return (
     <div className="relative w-full">
@@ -389,6 +391,14 @@ function Home() {
           </div>
         </div>
         <div className="flex items-center justify-end mb-6 space-x-4">
+        <button
+              onClick={()=>setPages(totalPages)}
+              // disabled={vidLoading}
+              className="items-center flex p-2 rounded-lg font-semibold border border-primary text-primary hover:bg-primary hover:text-black"
+            >
+              
+              Scroll To End
+            </button>
           {tier !== "Social Tier" && (
             <button
               onClick={toggleBulkDownload}
