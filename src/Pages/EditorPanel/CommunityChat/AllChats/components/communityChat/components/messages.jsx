@@ -12,7 +12,7 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
   
   // console.log("socket", socket, import.meta.env.VITE_CHAT_URL)
 
-  const [socket, setSocket] = useState(io(import.meta.env.VITE_CHAT_URL))
+  const [socket, setSocket] = useState(io('wss://staging-backend.vupop.io/chat'))
   
   const [page, setPage] = useState(1); // Current page being fetched
   const [limit] = useState(20); // Messages per page
@@ -83,26 +83,26 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
   };
 
   // UseEffect to load messages every 15 seconds
-  useEffect(() => {
-    if (page == 1) {
-      if (innerChatContainerRef.current) {
-        const { scrollTop, scrollHeight, clientHeight } = innerChatContainerRef.current;
+  // useEffect(() => {
+  //   if (page == 1) {
+  //     if (innerChatContainerRef.current) {
+  //       const { scrollTop, scrollHeight, clientHeight } = innerChatContainerRef.current;
 
-        // const intervalId = setInterval(() => {
-          if (scrollHeight - scrollTop === clientHeight) {
-            loadMessages(page); // Load messages every 15 seconds
-          }
-          // loadMessages(page); // Load messages every 15 seconds
-        // }, 200); // 15 seconds
+  //       // const intervalId = setInterval(() => {
+  //         if (scrollHeight - scrollTop === clientHeight) {
+  //           loadMessages(page); // Load messages every 15 seconds
+  //         }
+  //         // loadMessages(page); // Load messages every 15 seconds
+  //       // }, 200); // 15 seconds
 
-        // Clean up the interval when the component unmounts or page changes
-        return () => {
-          clearInterval(intervalId);
-        };
-      }
-    }
+  //       // Clean up the interval when the component unmounts or page changes
+  //       // return () => {
+  //       //   clearInterval(intervalId);
+  //       // };
+  //     }
+  //   }
 
-  }, []);
+  // }, []);
 
 
   const handleScroll = () => {
@@ -179,7 +179,7 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
   useEffect(() => {
     console.log("in use effect")
     socket.on("connect", () => {
-      console.log("Socket connected:", socket.id); // Log socket ID when connected
+      console.log("Socket connected in useEffect:", socket.id); // Log socket ID when connected
 
       socket.on('communityChats', (updatedChats) => {
         console.log('Received communityChats:', updatedChats);
@@ -189,6 +189,7 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
         }
 
         return () => {
+          console.log("disconnect")
           socket.disconnect();
         };
     });
