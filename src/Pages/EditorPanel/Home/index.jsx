@@ -391,14 +391,14 @@ function Home() {
           </div>
         </div>
         <div className="flex items-center justify-end mb-6 space-x-4">
-        <button
+        {/* <button
               onClick={()=>setPages(totalPages)}
               // disabled={vidLoading}
               className="items-center flex p-2 rounded-lg font-semibold border border-primary text-primary hover:bg-primary hover:text-black"
             >
               
               Scroll To End
-            </button>
+            </button> */}
           {tier !== "Social Tier" && (
             <button
               onClick={toggleBulkDownload}

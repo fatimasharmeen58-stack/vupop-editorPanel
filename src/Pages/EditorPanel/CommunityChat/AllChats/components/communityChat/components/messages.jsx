@@ -4,11 +4,16 @@ import SentMessage from "./sendMessage";
 import RecieveMessage from "./recievedMessage";
 import { io } from 'socket.io-client';
 
-const socket = io(import.meta.env.VITE_CHAT_URL);
-
-// console.log("socket", socket, import.meta.env.VITE_CHAT_URL)
-
 const Messages = ({ data, community, setMessageCount, setLoading }) => {
+  // const socket = io("http://localhost:8002/chat", {
+  //   transports: ["websocket"],
+  //   withCredentials: true,
+  // });
+  
+  // console.log("socket", socket, import.meta.env.VITE_CHAT_URL)
+
+  const [socket, setSocket] = useState(io(import.meta.env.VITE_CHAT_URL))
+  
   const [page, setPage] = useState(1); // Current page being fetched
   const [limit] = useState(20); // Messages per page
   const [message, setMessage] = useState('');
@@ -48,19 +53,20 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
       );
 
       if (pageNumber === 1) {
-        if(chats.length > 0){
+        // if (chats.length > 0) {
 
-        const sortedResponseChats = response.data.data.chats.sort((a, b) => a._id.localeCompare(b._id));
-        const sortedChats = chats.sort((a, b) => a._id.localeCompare(b._id));
+        //   const sortedResponseChats = response.data.data.chats.sort((a, b) => a._id.localeCompare(b._id));
+        //   const sortedChats = chats.sort((a, b) => a._id.localeCompare(b._id));
 
-        console.log( sortedResponseChats, sortedChats)
-        if (JSON.stringify(sortedResponseChats) != JSON.stringify(sortedChats)) {
-          console.log("in chat");
+        //   console.log(sortedResponseChats, sortedChats)
+        //   if (JSON.stringify(sortedResponseChats) != JSON.stringify(sortedChats)) {
+        //     console.log("in chat");
+        //     setChats(response.data.data.chats);
+        //   }
+        // }
+        // else {
           setChats(response.data.data.chats);
-        }}
-        else{
-          setChats(response.data.data.chats);
-        }
+        // }
 
         // setChats(response.data.data.chats);
       } else {
@@ -82,12 +88,12 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
       if (innerChatContainerRef.current) {
         const { scrollTop, scrollHeight, clientHeight } = innerChatContainerRef.current;
 
-        const intervalId = setInterval(() => {
+        // const intervalId = setInterval(() => {
           if (scrollHeight - scrollTop === clientHeight) {
             loadMessages(page); // Load messages every 15 seconds
           }
           // loadMessages(page); // Load messages every 15 seconds
-        }, 200); // 15 seconds
+        // }, 200); // 15 seconds
 
         // Clean up the interval when the component unmounts or page changes
         return () => {
@@ -146,9 +152,20 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
       };
 
       console.log("in send msg", newMessage);
+      socket.on("connect", () => {
+        console.log("Socket connected:", socket.id); // Should log the socket ID
+        // socket.emit("sendCommunityChat", newMessage);
+      });
+       // Emit the message
+       console.log("Emitting message:", newMessage); // Add this log
+       socket.emit("sendCommunityChat", newMessage, (ack) => {
+         console.log("Message acknowledged by server:", ack);
 
-      // Emit the message
-      socket.emit("sendCommunityChat", newMessage);
+       });
+
+    //    socket.on('communityChats', (updatedChats) => {
+    //     console.log('Received communityChats in send:', updatedChats);
+    // });
 
       // Optimistically add the message to the chat list
       setChats((prevChats) => [...prevChats, newMessage]);
@@ -161,27 +178,23 @@ const Messages = ({ data, community, setMessageCount, setLoading }) => {
 
   useEffect(() => {
     console.log("in use effect")
-    socket.emit('sendChat', () => {
-      console.log('Socket connected:', socket.id);
+    socket.on("connect", () => {
+      console.log("Socket connected:", socket.id); // Log socket ID when connected
+
+      socket.on('communityChats', (updatedChats) => {
+        console.log('Received communityChats:', updatedChats);
+      
+        if(page == 1){
+        setChats(updatedChats.chats);
+        }
+
+        return () => {
+          socket.disconnect();
+        };
     });
+    })
 
 
-    socket.on('communityChats', (updatedChats) => {
-      console.log('Received communityChats:', updatedChats);
-      setChats((prevChats) => {
-        const newMessages = updatedChats.chats.filter(
-          (newChat) => !prevChats.some((prevChat) => prevChat._id === newChat._id)
-        );
-        return [...prevChats, ...newMessages];
-      });
-      setMessageCount(updatedChats.messageCount);
-    });
-
-    return () => {
-      // Clean up listeners to avoid memory leaks
-      socket.off('communityChats');
-      socket.off('connect');
-    };
   }, [data]);
 
 
