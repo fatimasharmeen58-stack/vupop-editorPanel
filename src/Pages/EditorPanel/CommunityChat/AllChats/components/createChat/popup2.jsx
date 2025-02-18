@@ -12,7 +12,7 @@ const LocationModal = ({
     setCoordinates,
     proximity,
     setProximity,
-    onSubmit
+    onSubmit,
 }) => {
 
     const [searchValue, setSearchValue] = useState('')

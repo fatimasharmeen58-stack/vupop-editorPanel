@@ -22,21 +22,28 @@ const ActiveChats = ({ editor, isAdded }) => {
     const getChats = async (page = currentPage) => {
       const cacheKey = buildCacheKey(page, activeFilterName, activeSortBy);
       console.log("Fetching page:", page);
+  
+      setLoading(true); // Show loading when fetching data
+  
       try {
-        if (pageCache[cacheKey]) {
+        // Force a fresh fetch if isAdded changes
+        if (pageCache[cacheKey] && !isAdded) {
           setChats(pageCache[cacheKey].data);
           setNoOfChats(pageCache[cacheKey].totalCommunities);
           setTotalPages(pageCache[cacheKey].totalPages);
         } else {
+          // Fetch new data
           const response = await axios.get(
             `communityChat/getCommunities?active=true&sortBy=${activeSortBy}&name=${activeFilterName}&editor=${editor}&page=${page}&limit=${limit}`
           );
-          setLoading(false)
+  
           console.log("API Response:", response.data);
+  
           setChats(response.data.data);
           setNoOfChats(response.data.totalCommunities);
           setTotalPages(response.data.totalPages);
-
+  
+          // Update the cache with fresh data
           setPageCache((prevCache) => ({
             ...prevCache,
             [cacheKey]: {
@@ -47,12 +54,18 @@ const ActiveChats = ({ editor, isAdded }) => {
           }));
         }
       } catch (err) {
-        console.log(err);
+        console.log("Error fetching chats:", err);
+      } finally {
+        setLoading(false); // Ensure loading is turned off
       }
     };
-
+  
     getChats();
-  }, [activeSortBy, editor, activeFilterName, currentPage, limit, isAdded, pageCache]);
+  }, [activeSortBy, editor, activeFilterName, currentPage, limit, isAdded]); // Make sure isAdded is in the dependency array
+  
+  useEffect(() => {
+console.log("is added", isAdded)
+  },[isAdded])
 
   return (
     <>
