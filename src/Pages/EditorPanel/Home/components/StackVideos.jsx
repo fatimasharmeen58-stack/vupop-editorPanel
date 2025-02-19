@@ -66,7 +66,7 @@ const Stackposts = ({
             <div>
               <div
                 className={`absolute top-0 left-0 w-36 h-48 border-4 ${
-                  posts[0].isExported ? "border-sharpGreen" : "border-primary"
+                  posts[0]?.isExported ? "border-sharpGreen" : "border-primary"
                 } rounded-lg overflow-hidden z-40`}
               >
                 <img
@@ -77,7 +77,7 @@ const Stackposts = ({
               </div>
               <div
                 className={`w-5 h-16 ${
-                  posts[0].isExported ? "bg-sharpGreen" : "bg-primary"
+                  posts[0]?.isExported ? "bg-sharpGreen" : "bg-primary"
                 } absolute rotate-45 rounded-sm ${
                   index % 2 === 0 ? "-bottom-4 left-12" : "-top-4 left-6"
                 }`}
@@ -144,7 +144,7 @@ const Stackposts = ({
             className={`relative flex flex-row overflow-hidden top-0 left-0 ${
               width ? width : "w-36"
             } h-48 ${
-              posts[0].isExported ? "border-sharpGreen" : "border-primary"
+              posts[0]?.isExported ? "border-sharpGreen" : "border-primary"
             } border-4 rounded-lg z-20`}
           >
             {Object.keys(posts[0])
@@ -211,7 +211,7 @@ const Stackposts = ({
 
           <div
             className={`w-6 h-7 ${
-              posts[0].isExported ? "bg-sharpGreen" : "bg-primary"
+              posts[0]?.isExported ? "bg-sharpGreen" : "bg-primary"
             } absolute rotate-45 -z-40 rounded-sm ${
               index % 2 === 0 ? "-bottom-2 left-10" : "-top-2 left-6"
             }`}
