@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "../../axios";
-import { Outlet, useParams } from "react-router-dom";
+import { Outlet, useParams, useLocation, useNavigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import MenuBar from "./components/MenuBar";
 import Loader from "../../loader/loader";
@@ -27,6 +27,8 @@ const EditorLayout = () => {
   const [loading, setLoading] = useState(true);
   const [loader, setLoader] = useState(false);
   const [vidLoading, setVidLoading] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const getKey = async () => {
@@ -134,6 +136,14 @@ const EditorLayout = () => {
       checkUrl();
     }
   }, [decryptedId]);
+
+  useEffect(() => {
+    // Check if the current path is not exactly "/editor/:id"
+    console.log("location", location.pathname)
+    if (location.pathname != `/editor/${id}`) {
+      navigate(`/editor/${id}`); // Redirect to "/editor/:id"
+    }
+  }, [location.pathname, id, navigate]);
 
   return (
     <>

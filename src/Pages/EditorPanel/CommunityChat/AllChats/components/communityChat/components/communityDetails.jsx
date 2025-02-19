@@ -75,7 +75,7 @@ const CommunityDetails = ({ data, messageCount }) => {
                                 alt="User"
                                 className="w-5 h-5 object-cover"
                             />
-                            <span className="ml-2 text-white font-bold">{data.members.length}</span>
+                            <span className="ml-2 text-white font-bold">{data?.members?.length}</span>
                         </div>
 
                         <div className="flex items-center p-2 rounded-full shadow-xl m-2 px-4 ">
@@ -102,7 +102,7 @@ const CommunityDetails = ({ data, messageCount }) => {
                     </p>
                     <p className="flex justify-between border-b border-gray-600 py-4">
                         <span>Total Users Joined</span>
-                        <span>{data.members.length}</span>
+                        <span>{data?.members?.length}</span>
                     </p>
                     <p className="flex justify-between border-b border-gray-600 py-4">
                         <span>Total Messages</span>

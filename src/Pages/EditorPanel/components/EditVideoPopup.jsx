@@ -131,6 +131,7 @@ const EditVideoPopup = ({
                   <div className="flex flex-col">
                     <div className="flex flex-row items-center h-96 border-2 border-primary rounded-md overflow-hidden">
                       <div className="w-60 h-full relative overflow-hidden">
+                        
                         <ReactPlayer
                           url={item.video}
                           ref={playerRef}
