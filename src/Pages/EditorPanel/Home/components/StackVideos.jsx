@@ -71,7 +71,7 @@ const Stackposts = ({
               >
                 <img
                   className="object-cover w-full h-full"
-                  src={posts[0].thumbnail}
+                  src={posts[0]?.thumbnail}
                   alt={"video"}
                 />
               </div>
@@ -90,7 +90,7 @@ const Stackposts = ({
             >
               <img
                 className="object-cover w-full h-full"
-                src={posts[1].thumbnail}
+                src={posts[1]?.thumbnail}
                 alt={"video"}
               />
             </div>
@@ -102,7 +102,7 @@ const Stackposts = ({
               >
                 <img
                   className="object-cover w-full h-full"
-                  src={posts[2].thumbnail}
+                  src={posts[2]?.thumbnail}
                   alt={"video"}
                 />
               </div>
@@ -118,7 +118,7 @@ const Stackposts = ({
                 >
                   <img
                     className="object-cover w-full h-full"
-                    src={posts[3].thumbnail}
+                    src={posts[3]?.thumbnail}
                     alt={"video"}
                   />
                 </div>

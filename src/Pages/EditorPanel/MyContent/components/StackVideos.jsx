@@ -25,7 +25,7 @@ const StackVideos = ({ item, index }) => {
               <div className="absolute top-0 left-0 w-36 h-48 border-4 border-primary rounded-lg overflow-hidden z-40">
                 <img
                   className="object-cover w-full h-full"
-                  src={posts[0].thumbnail}
+                  src={posts[0]?.thumbnail}
                   alt={"video"}
                 />
               </div>
@@ -38,7 +38,7 @@ const StackVideos = ({ item, index }) => {
             <div className="absolute top-0 left-6 w-36 h-48 border-4 border-primary rounded-lg overflow-hidden z-30">
               <img
                 className="object-cover w-full h-full"
-                src={posts[1].thumbnail}
+                src={posts[1]?.thumbnail}
                 alt={"video"}
               />
             </div>
@@ -46,7 +46,7 @@ const StackVideos = ({ item, index }) => {
               <div className="absolute top-0 left-10 w-36 h-48 border-4 border-primary rounded-lg overflow-hidden z-20">
                 <img
                   className="object-cover w-full h-full"
-                  src={posts[2].thumbnail}
+                  src={posts[2]?.thumbnail}
                   alt={"video"}
                 />
               </div>
@@ -56,7 +56,7 @@ const StackVideos = ({ item, index }) => {
                 <div className="relative w-36 h-48 rounded-lg overflow-hidden border-4 border-primary">
                   <img
                     className="object-cover w-full h-full"
-                    src={posts[3].thumbnail}
+                    src={posts[3]?.thumbnail}
                     alt={"video"}
                   />
                 </div>
@@ -77,7 +77,7 @@ const StackVideos = ({ item, index }) => {
           <div className="absolute top-0 left-0 w-36 h-48 border-4 border-primary rounded-lg overflow-hidden z-20">
             <img
               className="object-cover w-full h-full"
-              src={posts[0].thumbnail}
+              src={posts[0]?.thumbnail}
               alt={"video"}
             />
           </div>

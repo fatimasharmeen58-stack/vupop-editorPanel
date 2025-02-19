@@ -16,7 +16,7 @@ const VideoItem = ({ item }) => {
     <div>
       <div className="w-36 h-48 hover:h-56 cursor-pointer" onClick={openModal}>
         <img
-          src={item.thumbnail}
+          src={item?.thumbnail}
           alt={"video"}
           className="border-4 border-primary rounded-md overflow-hidden w-full h-full object-cover"
         />
