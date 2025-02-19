@@ -11,8 +11,17 @@ import Loading from "../../../loader/loader";
 
 const ExportVideo = () => {
   const navigate = useNavigate();
-  let { item } = useLocation().state;
-  item = item[0] || item;
+  const locationState = useLocation().state;
+  // item = item[0] || item;
+
+  // Provide a default value if state is undefined
+  let item = locationState?.item || null;
+
+  // Handle item as an array or object
+  if (Array.isArray(item)) {
+    item = item[0];
+  }
+
   const [video, setVideo] = useState(null);
   const [key, setKey] = useState("");
   const [portraitVideo, setPortraitVideo] = useState(null);
@@ -30,6 +39,10 @@ const ExportVideo = () => {
   const POLLING_INTERVAL = 10000; // Poll every 5 seconds
   const [itemId, setItemId] = useState();
   const [isHD, setIsHD] = useState(false);
+
+  useEffect(() => {
+    console.log("item", item)
+  },[])
 
   // console.log(interval);
 
