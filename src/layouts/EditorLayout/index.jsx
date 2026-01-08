@@ -137,14 +137,6 @@ const EditorLayout = () => {
     }
   }, [decryptedId]);
 
-  useEffect(() => {
-    // Check if the current path is not exactly "/editor/:id"
-    console.log("location", location.pathname)
-    if (location.pathname != `/editor/${id}`) {
-      navigate(`/editor/${id}`); // Redirect to "/editor/:id"
-    }
-  }, [location.pathname, id, navigate]);
-
   return (
     <>
       {loading ? (
